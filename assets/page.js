@@ -1,0 +1,27 @@
+// work/<id>/: one work on a page of its own. the way back to the main page sits at the top and the foot,
+// and esc goes back too. data.js has the works; build.mjs bakes each page's title and id.
+{const root=document.documentElement,pg=document.getElementById('pg'),HOME=BASE;
+ const still=matchMedia('(prefers-reduced-motion: reduce)').matches,RATE=1.2;
+ const fig=(src,c,cls)=>`<figure${cls?` class="${cls}"`:''}><img src="${src}" alt="${esc(c)}" loading="lazy"><figcaption class="m">${esc(c)}</figcaption></figure>`;
+ const lead=s=>{
+  if(s.kind==='words')return `<div class="pq"><q>${s.line}</q><span class="m">${esc(s.sub)}</span></div>`;
+  if(s.kind==='tri')return `<div class="tri3">${s.imgs.map((n,i)=>`<img src="${I(n)}" alt="${esc(s.alts[i])}">`).join('')}</div>`;
+  if(s.loop)return `<figure><video src="${BASE}img/${s.loop}.mp4" poster="${I(s.img)}" muted loop playsinline autoplay aria-label="${esc(s.alt)}"></video></figure>`;
+  return `<figure><img src="${I(s.img)}" alt="${esc(s.alt)}"></figure>`};
+ const views=s=>{
+  if(s.pages)return `<section class="pgv"><h2>the pages</h2><div class="grid">${s.pages.map(([n,c])=>fig(I('book-'+n),c,n==='01'?'':'wide')).join('')}</div></section>`;
+  if(!s.make)return '';
+  return `<section class="pgv"><h2>${esc(s.makeLabel||'more views')}</h2><div class="grid">${s.make.map(([n,c,pl])=>pl?`<figure><span class="sheet"><img src="${L(n)}" alt="${esc(c)} plate" loading="lazy"></span><figcaption class="m">${esc(c)}</figcaption></figure>`:fig(I(n),c)).join('')}</div></section>`};
+ const url=r=>`${HOME}work/${r.id}/`;
+ const n=ix.findIndex(r=>r.id===root.dataset.work),r=ix[n];
+ if(r){const s=r.s,prev=ix[(n-1+ix.length)%ix.length],next=ix[(n+1)%ix.length];
+  const txt=s?`${s.inks?`<div class="inks m">${s.inks.map(k=>`<span>${dot(k)}${esc(k)}</span>`).join('')}</div>`:''}${s.p.map(x=>`<p>${x}</p>`).join('')}${s.soon?`<p class="soon">${esc(s.soon)}</p>`:''}<div class="acts"><a href="${HOME}#${s.id}">see it on the main page</a>${s.link?`<a href="${s.link[0]}">${esc(s.link[1])}</a>`:''}</div>`
+   :`${r.p.map(x=>`<p>${esc(x)}</p>`).join('')}${r.soon?`<p class="soon">${esc(r.soon)}</p>`:''}${r.also?`<h2>also at ${esc(r.also[0])}</h2><div class="m">${esc(r.also[1])}</div><ul>${r.also[2].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}`;
+  const media=s?lead(s)+views(s):'';
+  pg.innerHTML=`<div class="pgbar"><a class="back" href="${HOME}#index">← back to the index</a><nav class="m" aria-label="other works"><a href="${url(prev)}">previous</a><a href="${url(next)}">next</a><span>${String(n+1).padStart(2,'0')} of ${ix.length}</span></nav></div>
+<article class="pgb${media?'':' solo'}"><div class="pgt"><h1>${esc(r.t)}</h1><div class="m">${esc(s?s.m:r.y+' · '+r.m)}</div>${txt}</div>${media?`<div class="pgm">${media}</div>`:''}</article>
+<div class="pgend"><a class="back" href="${HOME}#index">← back to the index</a><a class="nx" href="${url(next)}">next: ${esc(next.t)} →</a></div>`;
+  pg.querySelectorAll('video').forEach(v=>{v.defaultPlaybackRate=v.playbackRate=RATE;if(still){v.removeAttribute('autoplay');v.pause()}});
+  addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented)return;e.preventDefault();
+   const ref=document.referrer;let same=false;try{same=new URL(ref).origin===location.origin}catch(_){}
+   if(same&&history.length>1)history.back();else location.href=HOME+'#index'})}}

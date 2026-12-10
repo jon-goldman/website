@@ -1,0 +1,22 @@
+# jonagold.nyc
+
+jon goldman's site. plain html, css and js, no build step for the main page. it is meant to run on github pages.
+
+- `index.html`: the main page. the works come from `assets/data.js`, drawn by `assets/main.js`.
+- `work/<id>/`: a page for each row of the index. after editing `assets/data.js`, run `node tools/build.mjs` to rewrite them.
+- `cv.html`: the cv, printable.
+- `img/`: photos (jpg), ink plates (`img/layers/*.webp`, transparent), the film loop.
+- `system-log/`: the daily are.na and letterboxd log. `update-log.mjs` runs each morning (`.github/workflows/update-log.yml`) and the "lately" section reads `system-log/entries.json`.
+
+to look at it locally: `python3 -m http.server` in this folder, then open http://localhost:8000.
+
+## rules for the design
+
+white page, plain black type (archivo, dm mono), color only from the prints. speckletone paper only under the tree and matador prints. no grain, halftones, beige, serif, blue links, fluorescent pink or dark mode. hover stays subtle. copy is lowercase, plain and specific.
+
+## still missing
+
+- photos of the gospel of wealth pages
+- a title for the untitled print
+- a longer film loop (8–10 seconds)
+- a scan of jon's handwriting for the spot reserved in `index.html`
