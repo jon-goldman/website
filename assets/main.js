@@ -1,0 +1,149 @@
+// the main page: spreads, how each was made, the book, lately, the index
+{
+const cap=s=>`<div class="cap"><h3>${esc(s.t)}</h3><div class="m">${esc(s.m)}</div>${s.inks?`<div class="inks m">${s.inks.map(n=>`<span>${dot(n)}${esc(n)}</span>`).join('')}</div>`:''}${s.p.map(x=>`<p>${x}</p>`).join('')}${s.soon?`<p class="soon">${esc(s.soon)}</p>`:''}${s.pages?`<div class="bkbar m" role="group" aria-label="turn the pages"><button type="button" data-d="-1" disabled>back</button><span class="bkn" aria-live="polite">cover</span><button type="button" data-d="1">open</button></div>`:''}<div class="acts">${s.make?`<button class="open" type="button" aria-expanded="false" data-make="${s.id}">${s.makeLabel||'more views'}</button>`:''}<a href="work/${s.id}/">full page</a>${s.link?`<a href="${s.link[0]}">${esc(s.link[1])}</a>`:''}</div></div>`;
+const body=s=>{
+ if(s.side==='c'&&s.kind==='pic')return `<figure class="fig"><div class="pic"><div class="stage"><img class="base" src="${I(s.img)}" alt="${esc(s.alt)}" loading="lazy"></div></div>${cap(s)}</figure>`;
+ if(s.kind==='book')return `<div class="pic"><div class="bk shut" tabindex="0" role="group" aria-roledescription="book" aria-label="${esc(s.t)}, cover"><img class="bkcov" src="${I(s.img)}" alt="${esc(s.alt)}"><div class="bkb"><div class="pg pl"><img alt=""></div><div class="pg pr"><img alt=""></div><div class="leaf" aria-hidden="true"><div class="fc f"><img alt=""></div><div class="fc b"><img alt=""></div></div></div></div></div>`+cap(s);
+ if(s.kind==='words')return `<div class="words"><q>${s.line}</q><span class="m">${esc(s.sub)}</span></div>`+cap(s);
+ if(s.kind==='tri')return `<div class="pic" style="grid-column:1/-1;display:block"><div class="tri">${s.imgs.map((n,i)=>`<div class="stage"><img class="base" src="${I(n)}" alt="${esc(s.alts[i])}" loading="lazy"></div>`).join('')}</div></div>`+cap({...s}).replace('class="cap"','class="cap" style="grid-column:1/span 5"');
+ return `<div class="pic"><div class="stage"><img class="base" src="${I(s.img)}" alt="${esc(s.alt)}" loading="lazy">${s.loop?`<video class="mov" ${s.scrub?'data-scrub data-src':'src'}="img/${s.loop}.mp4" muted ${s.scrub?'':'loop '}playsinline preload="none" aria-hidden="true"></video>`:''}</div></div>`+cap(s);
+};
+document.getElementById('work').innerHTML=S.map(s=>`<section class="spread fade ${s.kind==='pic'||s.kind==='book'?s.side+' '+s.size:''}${s.paper?' spk':''}" id="${s.id}" aria-label="${esc(s.t)}"${s.h?` style="--mh:calc(min(84svh,1040px) * ${(s.h/TALL).toFixed(3)})"`:''}>${body(s)}</section>`).join('');
+// captions line up with the ink, not with the white paper margin the scan keeps
+const lineUp=()=>S.filter(s=>s.ins).forEach(s=>{const sec=document.getElementById(s.id),c=sec.querySelector('.cap'),im=sec.querySelector('.base');
+ if(!im||!im.offsetHeight)return;const b=s.ins[2]/100*im.offsetHeight,l=s.ins[3]/100*im.offsetWidth;
+ if(s.side==='c'){c.style.paddingLeft=l+'px';c.style.marginTop=Math.max(8,30-b)+'px'}else if(s.kind==='tri')c.style.marginTop=(-b)+'px';else c.style.paddingBottom=b+'px'});
+document.querySelectorAll('.base').forEach(im=>im.complete?0:im.addEventListener('load',lineUp,{once:true}));
+addEventListener('resize',lineUp);lineUp();
+// how it was made. prints come apart ink by ink, each pass its own see-through sheet above the paper,
+// the same view as backyard press club's print pages. objects turn to their other views.
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const eqRow=(plates,print,inks)=>plates.map((n,k)=>(k?'<span class="op" aria-hidden="true">+</span>':'')+`<figure><span class="sheet"><img src="${L(n)}" alt="${esc(inks[k])} plate" loading="lazy"></span><figcaption class="m">${dot(inks[k])}${esc(inks[k])}</figcaption></figure>`).join('')+`<span class="op" aria-hidden="true">=</span><figure><span class="sheet"><img src="${I(print)}" alt="" loading="lazy"></span><figcaption class="m">the print</figcaption></figure>`;
+function buildEq(s,sec){let eq=sec.querySelector('.eq');if(eq)return eq;eq=document.createElement('div');eq.className='eq';
+ const rows=s.kind==='tri'?s.groups.map((g,i)=>({p:s.make.filter(m=>m[0].startsWith(g)),img:s.imgs[i]})):[{p:s.make,img:s.img}];
+ const n=rows[0].p.length;eq.style.gridTemplateColumns=Array(n).fill('minmax(0,1fr)').join(' auto ')+' auto minmax(0,1fr)';
+ eq.innerHTML=rows.map(r=>eqRow(r.p.map(m=>m[0]),r.img,r.p.map(inkOf))).join('');
+ sec.querySelector('.pic').after(eq);return eq}
+const swap=(img,src)=>{if(img.getAttribute('src')===src)return;img.style.opacity=0;setTimeout(()=>{img.src=src;(img.decode?img.decode():Promise.resolve()).catch(()=>{}).then(()=>img.style.opacity=1)},still?0:200)};
+const inkOf=m=>m[1].split(' · ').pop();
+function build3d(stage,layers,ins){
+ let st=stage.querySelector('.s3');if(st)return st;
+ const [t,r,b,l]=ins.map(v=>v/100);
+ const o=`${((.5-l)/(1-l-r)*100).toFixed(2)}% ${((.5-t)/(1-t-b)*100).toFixed(2)}%`;
+ st=document.createElement('div');st.className='s3';st.setAttribute('aria-hidden','true');st.style.setProperty('--n',layers.length+1);
+ st.innerHTML=`<span class="sh paper" data-i="0" style="--i:0"></span>`+layers.map((n,k)=>`<span class="sh ink" data-i="${k+1}" style="--i:${k+1};inset:${ins.map(v=>v+'%').join(' ')};transform-origin:${o}"><img src="${L(n)}" alt=""></span>`).join('');
+ stage.appendChild(st);
+ if(!still&&matchMedia('(hover: hover) and (pointer: fine)').matches){
+  stage.parentNode.addEventListener('pointermove',e=>{if(!stage.classList.contains('apart'))return;const q=stage.getBoundingClientRect();
+   st.style.setProperty('--rz',(-34+((e.clientX-q.left)/q.width-.5)*10).toFixed(2)+'deg');st.style.setProperty('--rx',(56-((e.clientY-q.top)/q.height-.5)*8).toFixed(2)+'deg')});
+  stage.parentNode.addEventListener('pointerleave',()=>{st.style.removeProperty('--rz');st.style.removeProperty('--rx')});
+ }
+ return st;
+}
+document.getElementById('work').addEventListener('click',e=>{
+ const b=e.target.closest('[data-make]');if(!b)return;
+ const s=S.find(x=>x.id===b.dataset.make),sec=document.getElementById(s.id),label=s.makeLabel||'more views';
+ const stages=[...sec.querySelectorAll('.stage')],print=s.kind==='tri'||!!s.make[0][2];
+ let bar=sec.querySelector('.steps');
+ if(bar){bar.remove();b.textContent=label;b.setAttribute('aria-expanded','false');
+  if(print){sec.classList.remove('flat');lineUp();stages.forEach(sg=>sg.classList.remove('apart','focus'));setTimeout(()=>stages.forEach(sg=>sg.classList.remove('s3on')),still?0:950)}
+  else bar._steps[0].go();
+  return}
+ let steps,pick;
+ if(print){
+  const per=s.kind==='tri'?s.groups.map(g=>s.make.filter(m=>m[0].startsWith(g))):[s.make];
+  stages.forEach((sg,i)=>{build3d(sg,per[i].map(m=>m[0]),s.ins).style.setProperty('--gap',Math.round(Math.max(22,Math.min(80,sg.offsetHeight*.1)))+'px')});
+  const focus=k=>stages.forEach(sg=>{sg.classList.toggle('focus',k!=null);sg.querySelectorAll('.sh').forEach(x=>x.classList.toggle('is-f',+x.dataset.i===k))});
+  steps=[{label:'paper',k:0},...per[0].map((m,k)=>({label:s.kind==='tri'?'pass '+(k+1):(k+1)+' '+inkOf(m),dots:s.kind==='tri'?null:[inkOf(per[0][k])],k:k+1})),{label:'side by side',eq:1}];
+  buildEq(s,sec);
+  stages.forEach(sg=>sg.classList.add('s3on'));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>stages.forEach(sg=>sg.classList.add('apart'))));
+  pick=i=>{const was=bar.children[i].getAttribute('aria-pressed')==='true';[...bar.children].forEach((x,j)=>x.setAttribute('aria-pressed',!was&&j===i));sec.classList.toggle('flat',!was&&!!steps[i].eq);if(!was&&steps[i].eq){focus(null);return}focus(was?null:steps[i].k);lineUp()};
+  b.textContent='put back';
+ }else{
+  steps=[{label:'as shown',go:()=>{stages[0].classList.remove('viewing');swap(stages[0].querySelector('.base'),I(s.img))}},...s.make.map(([n,c])=>({label:c,go:()=>{stages[0].classList.add('viewing');swap(stages[0].querySelector('.base'),I(n))}}))];
+  pick=i=>{steps[i].go();[...bar.children].forEach((x,j)=>x.setAttribute('aria-pressed',j===i))};
+  b.textContent='close';
+ }
+ bar=document.createElement('div');bar.className='steps m';bar.setAttribute('role','group');bar.setAttribute('aria-label',label+': '+s.t);bar._steps=steps;
+ bar.innerHTML=steps.map((st,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${(st.dots||[]).map(dot).join('')}${esc(st.label)}</button>`).join('');
+ b.closest('.acts').after(bar);b.setAttribute('aria-expanded','true');
+ bar.addEventListener('click',ev=>{const x=ev.target.closest('button');if(x)pick(+x.dataset.i)});
+ if(print){bar.addEventListener('mouseover',ev=>{const x=ev.target.closest('button');if(x&&!steps[+x.dataset.i].eq&&!sec.classList.contains('flat')&&stages[0].classList.contains('apart')){stages.forEach(sg=>{sg.classList.add('focus');sg.querySelectorAll('.sh').forEach(y=>y.classList.toggle('is-f',+y.dataset.i===steps[+x.dataset.i].k))})}});
+  bar.addEventListener('mouseleave',()=>{const on=[...bar.children].findIndex(x=>x.getAttribute('aria-pressed')==='true');const k=on>=0?steps[on].k:null;stages.forEach(sg=>{sg.classList.toggle('focus',k!=null);sg.querySelectorAll('.sh').forEach(y=>y.classList.toggle('is-f',k!=null&&+y.dataset.i===k))})})}
+ bar.addEventListener('keydown',ev=>{if(!/Arrow(Left|Right)/.test(ev.key))return;const cur=[...bar.children].indexOf(document.activeElement);
+  const n=(cur+(ev.key==='ArrowRight'?1:-1)+steps.length)%steps.length;bar.children[n].focus()});
+ if(!print)pick(steps.length>1?1:0);
+});
+// the book turns one leaf at a time: the cover, the opening note, then each spread
+document.querySelectorAll('.bk').forEach(bk=>{
+ const sec=bk.closest('section'),s=S.find(x=>x.id===sec.id),bar=sec.querySelector('.bkbar'),[prev,next]=bar.querySelectorAll('button'),num=bar.querySelector('.bkn');
+ const pl=bk.querySelector('.pl'),pr=bk.querySelector('.pr'),leaf=bk.querySelector('.leaf'),ff=leaf.querySelector('.f'),fb=leaf.querySelector('.b');
+ const P=n=>({src:I('book-'+n),h:'p'});
+ const st=[{L:null,R:null},{L:{src:I('book-paper'),h:'p'},R:P(s.pages[0][0]),c:s.pages[0][1]},...s.pages.slice(1).map(([n,c])=>({L:{src:I('book-'+n),h:'l'},R:{src:I('book-'+n),h:'r'},c}))];
+ const last=st.length-1;let cur=0,busy=false,pend=0;
+ const put=(el,f)=>{const im=el.querySelector('img');el.classList.toggle('on',!!f);el.classList.toggle('cov',!!(f&&f.cov));
+  if(f&&f.src){if(im.getAttribute('src')!==f.src)im.src=f.src;im.dataset.h=f.h;im.alt=f.alt||''}else{im.removeAttribute('src');im.alt=''}};
+ const load=f=>new Promise(r=>{if(!f||!f.src)return r();const i=new Image();i.onload=i.onerror=()=>r();i.src=f.src;if(i.complete)r()});
+ const ready=b=>Promise.race([Promise.all([load(b.L),load(b.R)]),new Promise(r=>setTimeout(r,700))]);
+ // thickness: the page block shows as stacked edges, more on the left as you read; the cover board edge in ochre
+ const T=9,KR=['#c9b08c','#dcc8a8'];
+ const edge=(n,dir,board)=>{const a=[];for(let i=1;i<=n;i++)a.push(`${(dir*i*.55).toFixed(2)}px ${(i*.6).toFixed(2)}px 0 ${i===n&&board?board:KR[i%2]}`);a.push(`${dir*n*.3}px ${n*.6+14}px 22px -14px rgba(40,28,14,.42)`);return a.join(',')};
+ const thick=()=>{const l=cur===0?0:Math.round(T*cur/last),r=cur===0?T:T-l;
+  pl.style.boxShadow=cur===0?'':edge(Math.max(1,l),-1,'#a88a66');pr.style.boxShadow=cur===0?'':edge(Math.max(1,r),1,'#a88a66');bk.classList.toggle('shut',cur===0)};
+ const label=()=>{prev.disabled=cur===0;thick();next.textContent=cur===0?'open':cur===last?'close':'turn';
+  num.textContent=cur===0?'cover':cur+' / '+last+' · '+st[cur].c;bk.setAttribute('aria-label',s.t+', '+(cur===0?'cover':'page '+cur+' of '+last+': '+st[cur].c))};
+ const done=()=>{busy=false;if(pend){const d=pend;pend=0;step(d)}};
+ const go=n=>{if(n===cur||n<0||n>last)return;const a=st[cur],b=st[n],fwd=n>cur;busy=true;cur=n;label();
+  ready(b).then(()=>{
+   if(still||a===st[0]||b===st[0]){if(b!==st[0]){put(pl,b.L);put(pr,b.R)}setTimeout(done,still?0:360);return}
+   if(fwd){put(pr,b.R);put(ff,a.R);put(fb,b.L);leaf.className='leaf go'}else{put(pl,b.L);put(ff,a.L);put(fb,b.R);leaf.className='leaf go back'}
+   leaf.offsetWidth;leaf.classList.add('turn');
+   setTimeout(()=>{if(fwd)put(pl,b.L);else put(pr,b.R);leaf.className='leaf';const c=st[n+1];c&&load(c.R);done()},760)})};
+ function step(d){if(busy){pend=d;return}go(cur===last&&d>0?0:cur+d)}
+ bar.addEventListener('click',e=>{const x=e.target.closest('button');if(x)step(+x.dataset.d)});
+ bk.addEventListener('click',e=>{const q=bk.getBoundingClientRect();step(cur>0&&e.clientX<q.left+q.width/2?-1:1)});
+ bk.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '){e.preventDefault();step(1)}else if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}});
+ label();
+});
+// the film loops on its own, a touch faster than it was shot
+const RATE=1.2;
+// (kept for later: a scrub mode, if a spread sets scrub:1)
+document.querySelectorAll('.mov[data-scrub]').forEach(v=>{if(still||!('IntersectionObserver' in window))return;
+ let near=false,shown=false,want=0,busy=false;const PX=220;
+ const seek=()=>{if(!near||!v.duration||busy)return;const d=v.duration,t=((scrollY/PX)%d+d)%d;if(Math.abs(t-v.currentTime)<1/60)return;busy=true;want=t;v.currentTime=t};
+ v.addEventListener('seeked',()=>{busy=false;if(!shown){shown=true;v.classList.add('on')}const d=v.duration,t=((scrollY/PX)%d+d)%d;if(Math.abs(t-want)>1/30)seek()});
+ v.addEventListener('loadedmetadata',seek);
+ new IntersectionObserver(es=>es.forEach(x=>{near=x.isIntersecting;if(near&&!v.getAttribute('src')){v.src=v.dataset.src;v.preload='auto';v.load()}if(near)seek()}),{rootMargin:'50% 0px'}).observe(v);
+ let raf=0;addEventListener('scroll',()=>{if(!near||raf)return;raf=requestAnimationFrame(()=>{raf=0;seek()})},{passive:true})});
+document.querySelectorAll('.mov:not([data-scrub])').forEach(v=>{if(still||!('IntersectionObserver' in window))return;
+ v.defaultPlaybackRate=v.playbackRate=RATE;v.addEventListener('playing',()=>{v.playbackRate=RATE;v.classList.add('on')},{once:true});
+ new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){const p=v.play();p&&p.catch&&p.catch(()=>{})}else v.pause()}),{threshold:.25}).observe(v)});
+// spreads settle in as they arrive
+const fades=document.querySelectorAll('.fade');
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{rootMargin:'0px 0px -8% 0px'});fades.forEach(f=>io.observe(f))}else fades.forEach(f=>f.classList.add('in'));
+// lately: things made, plus the log that system-log/update-log.mjs rebuilds each morning
+const MADE=[['2026-12-07','made','vessel, stoneware','vessel','tower'],['2026-12-07','showed','thesis review','thesis',''],['2026-11-17','made','coil cup','cup','cup-side'],['2026-10-16','made','glaze tests','glaze','glaze-all']];
+const SNAP={updated:'2026-12-10',entries:[['2026-11-27','saved','an untitled image','https://www.are.na/block/2419994'],['2026-11-24','saved','compiling edge effects','https://www.are.na/block/24160052'],['2026-11-24','saved','critical publishing, critical media lab','https://www.are.na/block/29054414'],['2026-11-24','saved','whole earth index','https://www.are.na/block/24155220'],['2026-11-24','saved','metahaven','https://www.are.na/block/583768'],['2026-11-24','saved','silk screen concert poster, pedro “monky” rojas mesa','https://www.are.na/block/46424922'],['2026-11-24','saved','the black experience in design (2022)','https://www.are.na/block/26006655']]};
+const MON=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+const fmt=d=>{const[,m,dd]=d.split('-');return MON[+m-1]+' '+(+dd)};
+const drawLog=log=>{
+const rows=[...MADE.map(([d,a,t,id,i])=>({d,k:1,a,t,h:'#'+id,i})),...log.entries.map(e=>({d:e[0],k:0,a:e[1],t:e[2],h:e[3],th:e[4],src:e.s}))].sort((x,y)=>y.d.localeCompare(x.d)||y.k-x.k);
+let nb=0;document.getElementById('log').innerHTML=rows.map(r=>{const ext=/^https?:/.test(r.h),tgt=ext?' target="_blank" rel="noopener"':'';
+  const tile=r.i?`<span class="tile"><img src="${I(r.i)}" alt="" loading="lazy"></span>`:`<span class="tile t">${esc(r.t)}</span>`;
+  return `<li${r.i&&nb++<2?' class="big"':''}><a href="${esc(r.h)}"${tgt}>${tile}<span class="m">${fmt(r.d)} · ${esc(r.a)}${ext?' · '+esc(r.src||'are.na'):''}</span>${r.i?`<span class="nm">${esc(r.t)}</span>`:''}</a></li>`}).join('');
+document.getElementById('syn').textContent='what i make, and what i save to are.na and watch on letterboxd, newest first. it syncs each morning, last on '+fmt(log.updated)+'.';
+};
+drawLog(SNAP);
+fetch('system-log/entries.json').then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.entries)return;
+ drawLog({updated:j.updated.slice(0,10),entries:j.entries.map(e=>[e.date,e.action,String(e.item).toLowerCase(),e.url,null,e.source]).map(([d,a,t,u,th,s])=>Object.assign([d,a,t,u,th],{s}))})}).catch(()=>{});
+// index
+const rowsEl=document.getElementById('rows'),pv=document.getElementById('pv');
+rowsEl.innerHTML=ix.map((r,i)=>{const inner=`<span class="m">${String(i+1).padStart(2,'0')}</span><span><span class="tt">${esc(r.t)}</span><span class="k">${esc(r.m)}</span></span><span class="m">${esc(r.y)}</span>`;
+  return `<li><a class="row" href="work/${r.id}/" data-n="${i}">${inner}</a></li>`}).join('');
+const peek=n=>{const r=ix[n];if(!r||!(r.pic||r.line)){pv.classList.remove('on');return}
+  pv.innerHTML=r.pic?`<img src="${I(r.pic)}" alt="">`:`<q>${r.line}</q>`;pv.offsetWidth;pv.classList.add('on')};
+rowsEl.addEventListener('mouseover',e=>{const x=e.target.closest('[data-n]');if(x)peek(+x.dataset.n)});
+rowsEl.addEventListener('focusin',e=>{const x=e.target.closest('[data-n]');if(x)peek(+x.dataset.n)});
+rowsEl.addEventListener('mouseleave',()=>pv.classList.remove('on'));
+}
