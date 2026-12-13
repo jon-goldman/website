@@ -3,7 +3,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const BASE=document.documentElement.dataset.base||'';
 const I=n=>BASE+'img/'+n+'.jpg', L=n=>BASE+'img/layers/'+n+'.webp';
 // ink colors, the same values as backyard press club's works.js
-const INK={'sunflower':'#ffb511','bright red':'#f15060','kelly green':'#67b346','teal':'#00838a','purple':'#765ba7','fluorescent pink':'#ff48b0','scarlet':'#f65058','black':'#3d3b38','light lime':'#e3ff00','blue':'#0078bf'};
+const INK={'sunflower':'#ffb511','bright red':'#f15060','kelly green':'#67b346','teal':'#00838a','purple':'#765ba7','fluorescent pink':'#ff48b0','scarlet':'#f65058','black':'#3d3b38','light lime':'#e3ff00','yellow':'#ffe800','blue':'#0078bf'};
 const dot=n=>INK[n]?`<i class="dot" style="--c:${INK[n]}" aria-hidden="true"></i>`:'';
 // true scale: the tallest print (green water, 16.25 in) gets the full xl height, the rest in proportion
 const TALL=16.25;
@@ -32,13 +32,13 @@ const S=[
  {id:'matador',t:'matador',paper:1,m:'2026 · risograph, 15 × 10.5 in, edition of 25 · with ezgi eyigor',kind:'pic',img:'print-ring',size:'wd7',side:'l',ins:[4.6,3.0,4.6,2.1],h:10.5,inks:['scarlet','purple','black'],alt:'A bullfight in red and violet: three matadors and three bulls before a full stand',
   p:['a bullfight, from an old family photo that was last printed in 2003. we left in the seams from the old scan.'],
   make:[['matador-1','pass 1 · scarlet',1],['matador-2','pass 2 · purple',1],['matador-3','pass 3 · black',1]],makeLabel:'ink by ink'},
- {id:'gospel',t:'the gospel of wealth, annotated',m:'2026 · artist book, in progress',kind:'words',line:'the man who dies <s>thus</s> rich dies disgraced',sub:'andrew carnegie, 1889',
-  p:['i scanned carnegie\'s 1889 essay and work back into it. i redact passages and paste in clippings and charts from the years since. each page gets three inches of margin for what runs off it.'],soon:'photographs to come'},
+ {id:'gospel',t:'the gospel of wealth, annotated',m:'2026 · artist book, in progress',kind:'pic',img:'gospel-chart',size:'lg',side:'r',alt:'A dark screenprint: a bar chart of five hedge fund managers\' avoided taxes beside their gifts to the Robin Hood Foundation, a halftone portrait of Andrew Carnegie and his line on speculation, over a scatter of copper survey marks',
+  p:['i scanned carnegie\'s 1889 essay and work back into it. i redact passages and paste in clippings and charts from the years since. each page gets three inches of margin for what runs off it.','shown here: a screenprint made from the same material.'],soon:'photographs of the book to come'},
  {id:'water',t:'green water',m:'2026 · risograph, 10.5 × 16.25 in, edition of 25 · with ezgi eyigor',kind:'pic',img:'print-water',size:'xl',side:'l',ins:[2.2,4.6,3.0,3.3],h:16.25,inks:['sunflower','light lime','kelly green','blue'],alt:'Water in yellow-green, orange and blue, with leaves reflected on its surface',
   p:['water at akyaka, on the turkish coast, from a 35mm photo, with leaves reflected on the surface. four inks.'],
   make:[['green-water-1','pass 1 · sunflower',1],['green-water-2','pass 2 · light lime',1],['green-water-3','pass 3 · kelly green',1],['green-water-4','pass 4 · blue',1]],makeLabel:'ink by ink'},
- {id:'light',t:'untitled print',m:'2026 · risograph · signed, 14 of 25',kind:'pic',img:'print-light',size:'lg',side:'r',alt:'A long exposure of moving lights in red, orange and white on a dark ground',
-  p:['a long exposure of moving lights.'],soon:'title to come'},
+ {id:'light',t:'wavy lights',m:'2026 · risograph, 16.25 × 10.75 in · signed, 14 of 25',kind:'pic',img:'print-light',size:'lg',side:'r',inks:['yellow','scarlet','teal','black'],alt:'A long exposure of oncoming headlights in red, orange and white on a dark ground',
+  p:['a long exposure of oncoming headlights in the southwest, 2015.']},
  {id:'thesis',t:'blueprints of tolerable suffering',m:'2025–27 · mfa thesis · reviewed dec 7',kind:'words',line:'blueprints of tolerable suffering',sub:'thesis, in progress',
   p:['the thesis reads the documents philanthropy runs on: pitch decks, theories of change, impact dashboards. i wrote some of them at robin hood.','in 2021 the expanded child tax credit cut child poverty nearly in half. it expired that december, and the sector carried on with its documents.']}
 ];
