@@ -11,14 +11,6 @@ const TREE='a tree at lake tahoe, shot on 35mm film and mirrored, printed in two
 // the book, in reading order. kind: pic | tri | words. size: xl lg md sm wd. side: l r c.
 // make: other views, or the ink passes of a print (plate:true puts each on its own sheet)
 const S=[
- {id:'vessel',t:'vessel, stoneware',m:'2026 · ceramics',kind:'pic',img:'tower-turned',size:'xl',side:'r',alt:'The vessel turned, its cream foot now at the top: clay left bare, then cobalt, then metal',
-  p:['slab built, then glazed in bands: metal on top, cobalt in the middle, the foot left bare.'],
-  make:[['tower','standing'],['tower-front','front'],['tower-close','the glaze, close']]},
- {id:'cup',t:'coil cup',m:'2026 · ceramics',kind:'pic',img:'cup-side',size:'md',side:'l',alt:'A coil-built cup on a tall stem, with a small handle joining bowl to stem',
-  p:['coils left showing, outside and in. the handle holds the bowl to its stem.'],
-  make:[['cup-top','from above'],['cup-back','from behind']]},
- {id:'glaze',t:'glaze tests',m:'2026 · ceramics',kind:'pic',img:'glaze-lead',size:'md',side:'l',alt:'Three glazed test blocks: speckled green over red, deep violet, and gloss black',
-  p:['test blocks in black, cobalt, violet, green and grey.'],make:[['glaze-all','all of them'],['glaze-pile','stacked'],['glaze-green','green over red'],['glaze-open','the open end'],['block','one block, unglazed side']],makeLabel:'more of the set'},
  {id:'book',t:'and don\'t say it\'s interesting',m:'2020– · hand-bound artist book',kind:'book',img:'book-cover',pv:'book-16',size:'bk9',side:'r',line:'and don\'t say it\'s interesting',alt:'The collage cover in ochre, with cobalt and white paint, gold leaf and a handwritten address',
   p:['my great-aunt eleanor\'s 1999 letter and sixty years of family records, typewriter strikethroughs kept.'],
   pages:[['01','the opening note, september 2024'],['10','brighton beach, and a school letter from 1952'],['13','naturalization papers and a census sheet'],['14','a dictionary of gypsy life and lore'],['16','eleanor\'s letter about the hurricane, 1964'],['17','the letter, page two, and the house'],['18','a birth certificate and a growth chart'],['20','ma greene and husband jack, 1967'],['21','postcards from wake island and vietnam'],['23','flowers, and a letter from 1969'],['27','obituaries, 1969'],['28','a letter from 12/24/70'],['29','the miami review, february 1969']]},
@@ -39,6 +31,14 @@ const S=[
   make:[['green-water-1','pass 1 · sunflower',1],['green-water-2','pass 2 · light lime',1],['green-water-3','pass 3 · kelly green',1],['green-water-4','pass 4 · blue',1]],makeLabel:'ink by ink'},
  {id:'light',t:'wavy lights',m:'2026 · risograph, 16.25 × 10.75 in · signed, 14 of 25',kind:'pic',img:'print-light',size:'lg',side:'r',inks:['yellow','scarlet','teal','black'],alt:'A long exposure of oncoming headlights in red, orange and white on a dark ground',
   p:['a long exposure of oncoming headlights in the southwest, 2015.']},
+ {id:'vessel',t:'vessel, stoneware',m:'2026 · ceramics',kind:'pic',img:'tower-turned',size:'xl',side:'l',alt:'The vessel turned, its cream foot now at the top: clay left bare, then cobalt, then metal',
+  p:['slab built, then glazed in bands: metal on top, cobalt in the middle, the foot left bare.'],
+  make:[['tower','standing'],['tower-front','front'],['tower-close','the glaze, close']]},
+ {id:'cup',t:'coil cup',m:'2026 · ceramics',kind:'pic',img:'cup-side',size:'md',side:'r',alt:'A coil-built cup on a tall stem, with a small handle joining bowl to stem',
+  p:['coils left showing, outside and in. the handle holds the bowl to its stem.'],
+  make:[['cup-top','from above'],['cup-back','from behind']]},
+ {id:'glaze',t:'glaze tests',m:'2026 · ceramics',kind:'pic',img:'glaze-lead',size:'md',side:'l',alt:'Three glazed test blocks: speckled green over red, deep violet, and gloss black',
+  p:['test blocks in black, cobalt, violet, green and grey.'],make:[['glaze-all','all of them'],['glaze-pile','stacked'],['glaze-green','green over red'],['glaze-open','the open end'],['block','one block, unglazed side']],makeLabel:'more of the set'},
  {id:'thesis',t:'blueprints of tolerable suffering',m:'2025–27 · mfa thesis · reviewed dec 7',kind:'words',line:'blueprints of tolerable suffering',sub:'thesis, in progress',
   p:['the thesis reads the documents philanthropy runs on: pitch decks, theories of change, impact dashboards. i wrote some of them at robin hood.','in 2021 the expanded child tax credit cut child poverty nearly in half. it expired that december, and the sector carried on with its documents.']}
 ];
