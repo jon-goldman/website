@@ -23,6 +23,8 @@ export function parseArena(json) {
       item: plainName(clean(b.title || b.generated_title || b.class || "untitled")),
       source: "are.na",
       url: "https://www.are.na/block/" + b.id,
+      // a small picture, for saves that have no real title
+      ...(b.image?.thumb?.url ? { thumb: b.image.thumb.url } : {}),
     }));
 }
 
