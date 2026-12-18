@@ -10,7 +10,7 @@ import { readFile, writeFile } from "node:fs/promises";
 
 const ARENA_SLUG = "stuff-zcbcavantta";
 const LETTERBOXD_USER = "jongoldman";
-const MAX_ROWS = 28; // how deep the log runs — change here. 28 saves + the 4 made things fill 4 rows of 8
+const MAX_ROWS = 48; // how deep the log runs — change here. the sheet shows three rows of up to 12, so this leaves spares
 
 // ── are.na ──────────────────────────────────────────────────────────
 export function parseArena(json) {
@@ -70,7 +70,7 @@ export function poster(raw) {
 
 // ── helpers ─────────────────────────────────────────────────────────
 // raw upload names like 448174136_..._n.jpg or tumblr_xyz_1280.jpg read as "image"
-const FILE_NAME = /^[^\s]+\.(jpe?g|png|gif|webp|avif|heic|tiff?|bmp|svg)$/i;
+const FILE_NAME = /^([^\s]+|screen ?shot .+)\.(jpe?g|png|gif|webp|avif|heic|tiff?|bmp|svg)$/i;
 export function plainName(s) {
   return FILE_NAME.test(s) ? "image" : s;
 }
