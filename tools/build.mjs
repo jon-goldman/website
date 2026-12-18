@@ -18,7 +18,7 @@ for(const r of ix){const dir=path.join(root,'work',r.id);fs.mkdirSync(dir,{recur
 <title>${esc(r.t)} · jon goldman</title>
 <meta name="description" content="${esc(said(r))}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/site.css">
 </head>
 <body class="work">
