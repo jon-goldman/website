@@ -224,8 +224,7 @@ footer nav{gap:22px}
 .toc a:hover{color:var(--ink);background:var(--wash)}
 .cover .lede{font-size:clamp(19px,1.45vw,23px);line-height:1.35;margin:0 0 14px;text-wrap:pretty}
 /* plates */
-.plate{position:relative;z-index:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gap);padding-top:calc(var(--pg) + 14px);scroll-margin-top:calc(58px - var(--pg));--mh:calc(var(--k) * var(--mat))}
-.plate::after{content:'';position:absolute;left:0;right:0;top:var(--pg);height:1px;background:var(--ink)}
+.plate{position:relative;z-index:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:auto 1fr;align-items:start;column-gap:var(--gap);padding-top:var(--pg);scroll-margin-top:calc(58px - var(--pg));--mh:calc(var(--k) * var(--mat))}
 /* prints: the whole width is speckletone, fading in above the first print of a run and out below the last */
 .spk::before{content:'';position:absolute;z-index:-1;top:0;bottom:0;left:calc(50% - 50vw);width:100vw;pointer-events:none;opacity:.5;background:#f6f1e6 url(../img/speckle.png) 0 0/512px 512px;-webkit-mask-image:linear-gradient(transparent,#000 var(--pg),#000 calc(100% - var(--pg)),transparent);mask-image:linear-gradient(transparent,#000 var(--pg),#000 calc(100% - var(--pg)),transparent)}
 .spk:has(+.spk)::before{-webkit-mask-image:linear-gradient(transparent,#000 var(--pg));mask-image:linear-gradient(transparent,#000 var(--pg))}
@@ -233,11 +232,12 @@ footer nav{gap:22px}
 .spk+.spk:has(+.spk)::before{-webkit-mask-image:none;mask-image:none}
 .spk:not(:has(+.spk)){padding-bottom:var(--pg)}
 .spk .base,.spk .tri img{mix-blend-mode:multiply}
-.pno{grid-column:1/span 2;font:500 clamp(32px,3vw,52px)/.82 "DM Mono",ui-monospace,monospace;letter-spacing:-.05em}
-.mat{grid-column:3/-1;position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start}
+/* a3: the label column on the left, headed by the plate number; the work hangs flush to the right edge. no rules between plates, only space */
+.pno{grid-column:1/span 3;grid-row:1;font:500 clamp(40px,4vw,64px)/.8 "DM Mono",ui-monospace,monospace;letter-spacing:-.05em;margin:0 0 22px}
+.mat{grid-column:4/-1;grid-row:1/span 2;position:relative;display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-start}
 /* ceramics float on the white page itself, no mat: the photos are shot on white */
 .obj .mat{background:none}
-.mat>.pic{display:flex;justify-content:flex-start;align-items:flex-start;width:100%;min-height:0}
+.mat>.pic{display:flex;justify-content:flex-end;align-items:flex-start;width:100%;min-height:0}
 .mat .pic img{max-height:var(--mh);max-width:100%;width:auto}
 .mat .tri{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4%}
 .mat .tri img{max-height:var(--mh)}
@@ -246,8 +246,13 @@ footer nav{gap:22px}
 .mat .words q{font-size:clamp(48px,6.4vw,112px)}
 .mat .eq{width:100%;padding:0 2%}
 .flat .mat>.pic{display:none!important}.flat .mat .eq{display:grid}
-.cap{grid-column:3/-1;max-width:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--gap);margin-top:14px;padding-top:14px;border-top:1px solid var(--rule)}
-.cap .ca>.m{margin:8px 0 0}
+.cap{grid-column:1/span 3;grid-row:2;max-width:none;display:flex;flex-direction:column;margin:0;padding:0;border:0}
+.cap .ca h3{font-size:clamp(22px,1.8vw,28px)}
+.cap .ca>.m{margin:8px 0 18px}
+.cap .cc{order:2;margin:0 0 18px}.cap .cc p{font-size:15px;line-height:1.45}
+.cap .cb{order:3}.cap .cb .acts{display:flex;flex-wrap:wrap;gap:6px 18px}
+.mat .bk .bkcov{left:auto;right:0;top:0;transform:none;max-height:100%}
+
 .cap .cb .acts{margin-top:0}.cap .cb .inks{margin:0 0 6px}
 .cap .cb .inks{flex-direction:column;align-items:flex-start;gap:2px}
 .cap .cc p{margin:0 0 .6em;max-width:32em}
@@ -302,12 +307,14 @@ footer nav{gap:22px}
  .toc{margin-bottom:28px}
  .plate{row-gap:12px}
  :root{--pg:80px}
- .pno{grid-column:1/-1;font-size:40px}
- .mat,.cap{grid-column:1/-1}
+ .plate{grid-template-rows:none}
+ .pno{grid-column:1/-1;grid-row:auto;font-size:40px;margin:0}
+ .mat,.cap{grid-column:1/-1;grid-row:auto}
+ .mat{align-items:flex-start}.mat>.pic{justify-content:flex-start}.mat .bk .bkcov{right:auto;left:0}
  .mat{--mat:62svh}
  .mat .words{padding:2vh 0}
  .mat .tri{grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}
- .cap{grid-template-columns:minmax(0,1fr);row-gap:12px}
+ .cap{margin-top:4px}
  .cap .cb{order:3}
  .lately .blocks{grid-template-columns:repeat(3,minmax(0,1fr))}
  footer .big{font-size:clamp(22px,7.4vw,40px);overflow-wrap:anywhere}
