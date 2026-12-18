@@ -184,6 +184,3 @@ peek(0);
   hd.style.setProperty('--pa',Math.max(0,a).toFixed(3));hd.style.setProperty('--py',py.toFixed(1)+'px')};
  addEventListener('scroll',()=>{if(!q)q=requestAnimationFrame(paint)},{passive:true});addEventListener('resize',paint);paint()}
 
-// the name sits large on the cover; the bar only carries it once the cover has scrolled away
-{const mast=document.getElementById('mast'),hd=document.querySelector('header');
- if(mast&&'IntersectionObserver' in window)new IntersectionObserver(([e])=>hd.classList.toggle('atop',e.isIntersecting),{rootMargin:'-58px 0px 0px 0px'}).observe(mast);else hd.classList.remove('atop')}
