@@ -22,6 +22,7 @@ for(const r of ix){const dir=path.join(root,'work',r.id);fs.mkdirSync(dir,{recur
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" href="/img/icon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>${esc(r.t)} · jon goldman</title>
 <meta name="description" content="${esc(said(r))}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
