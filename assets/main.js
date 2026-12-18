@@ -127,20 +127,21 @@ document.querySelectorAll('.mov:not([data-scrub])').forEach(v=>{if(still||!('Int
 const fades=document.querySelectorAll('.fade');
 if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{rootMargin:'0px 0px -8% 0px'});fades.forEach(f=>io.observe(f))}else fades.forEach(f=>f.classList.add('in'));
 // lately: things made, plus the log that system-log/update-log.mjs rebuilds each morning
-const MADE=[['2026-12-07','made','vessel, stoneware','vessel','tower'],['2026-12-07','showed','thesis review','thesis',''],['2026-11-17','made','coil cup','cup','cup-side'],['2026-10-16','made','glaze tests','glaze','glaze-all']];
+const MADE=[['2026-12-07','made','vessel, stoneware','vessel','tower'],['2026-12-07','showed','thesis review','thesis',''],['2026-11-17','made','coil cup','cup','cup-side'],['2026-10-16','made','glaze tests','vessel','glaze-all']];
 const SNAP={updated:'2026-12-10',entries:[['2026-11-27','saved','an untitled image','https://www.are.na/block/2419994'],['2026-11-24','saved','compiling edge effects','https://www.are.na/block/24160052'],['2026-11-24','saved','critical publishing, critical media lab','https://www.are.na/block/29054414'],['2026-11-24','saved','whole earth index','https://www.are.na/block/24155220'],['2026-11-24','saved','metahaven','https://www.are.na/block/583768'],['2026-11-24','saved','silk screen concert poster, pedro “monky” rojas mesa','https://www.are.na/block/46424922'],['2026-11-24','saved','the black experience in design (2022)','https://www.are.na/block/26006655']]};
 const MON=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
 const fmt=d=>{const[,m,dd]=d.split('-');return MON[+m-1]+' '+(+dd)};
 const drawLog=log=>{
 const rows=[...MADE.map(([d,a,t,id,i])=>({d,k:1,a,t,h:'#'+id,i})),...log.entries.map(e=>({d:e[0],k:0,a:e[1],t:e[2],h:e[3],th:e[4],src:e.s}))].sort((x,y)=>y.d.localeCompare(x.d)||y.k-x.k);
 let nb=0;document.getElementById('log').innerHTML=rows.map(r=>{const ext=/^https?:/.test(r.h),tgt=ext?' target="_blank" rel="noopener"':'';
-  const tile=r.i?`<span class="tile"><img src="${I(r.i)}" alt="" loading="lazy"></span>`:`<span class="tile t">${esc(r.t)}</span>`;
+  const bare=r.th&&/^(image|untitled|an untitled image)$/.test(r.t);
+  const tile=r.i?`<span class="tile"><img src="${I(r.i)}" alt="" loading="lazy"></span>`:bare?`<span class="tile"><img src="${esc(r.th)}" alt="a saved image" loading="lazy"></span>`:`<span class="tile t">${esc(r.t)}</span>`;
   return `<li${r.i&&nb++<2?' class="big"':''}><a href="${esc(r.h)}"${tgt}>${tile}<span class="m">${fmt(r.d)} · ${esc(r.a)}${ext?' · '+esc(r.src||'are.na'):''}</span>${r.i?`<span class="nm">${esc(r.t)}</span>`:''}</a></li>`}).join('');
 document.getElementById('syn').textContent='what i make, and what i save to are.na and watch on letterboxd, newest first. it syncs each morning, last on '+fmt(log.updated)+'.';
 };
 drawLog(SNAP);
 fetch('system-log/entries.json').then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.entries)return;
- drawLog({updated:j.updated.slice(0,10),entries:j.entries.map(e=>[e.date,e.action,String(e.item).toLowerCase(),e.url,null,e.source]).map(([d,a,t,u,th,s])=>Object.assign([d,a,t,u,th],{s}))})}).catch(()=>{});
+ drawLog({updated:j.updated.slice(0,10),entries:j.entries.map(e=>[e.date,e.action,String(e.item).toLowerCase(),e.url,e.thumb||null,e.source]).map(([d,a,t,u,th,s])=>Object.assign([d,a,t,u,th],{s}))})}).catch(()=>{});
 // index
 const rowsEl=document.getElementById('rows'),pv=document.getElementById('pv');
 rowsEl.innerHTML=ix.map((r,i)=>{const inner=`<span class="m">${String(i+1).padStart(2,'0')}</span><span><span class="tt">${esc(r.t)}</span><span class="k">${esc(r.m)}</span></span><span class="m">${esc(r.y)}</span>`;
