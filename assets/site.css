@@ -244,16 +244,16 @@ footer nav{gap:22px}
 .cap .cc p{margin:0 0 .6em;max-width:32em}
 .cap .bkbar{margin:0 0 4px}
 /* lately: a contact sheet. hairline cells, every picture fitted into the same grey square, one line each */
-.lately .blocks{grid-template-columns:repeat(8,minmax(0,1fr));gap:0;border-top:1px solid var(--ink);border-left:1px solid var(--rule)}
-.lately .blocks li{border-right:1px solid var(--rule);border-bottom:1px solid var(--rule)}
-.lately .blocks a{padding:10px 10px 12px;height:100%}
-.lately .tile{aspect-ratio:1;width:100%;background:var(--matc);padding:7%}
-.lately .tile img{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain}
-.lately .mine .tile img{mix-blend-mode:multiply}
-.lately .tile.t{padding:10px;font-size:14px;line-height:1.25;font-weight:500;align-items:flex-end}
-.lately .blocks .m{margin-top:8px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lately .blocks .nm{display:block;-webkit-line-clamp:unset;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;min-height:1.35em}
-.lately .blocks a:hover .tile{background:#e9e9e9}
+.lately .blocks{grid-template-columns:repeat(8,minmax(0,1fr));gap:2px}
+.lately .blocks a{position:relative;display:block;aspect-ratio:1;overflow:hidden;color:#fff;background:#1a1a1a}
+.lately .tile{position:absolute;inset:0;width:100%;height:100%}
+.lately .tile img{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;transition:transform .4s ease}
+.lately .blocks a:hover .tile img{transform:scale(1.03)}
+.lately .tile.t{padding:12px;font-size:15px;line-height:1.25;font-weight:500;align-items:flex-start;background:#1a1a1a;color:#fff}
+.lately .blocks a::after{content:'';position:absolute;inset:auto 0 0 0;height:42%;background:linear-gradient(transparent,rgba(0,0,0,.5));pointer-events:none}
+.lately .blocks .m,.lately .blocks .nm{position:absolute;left:10px;right:10px;z-index:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.35)}
+.lately .blocks .nm{bottom:24px;display:block;-webkit-line-clamp:unset;font-size:13px;line-height:1.3;font-weight:500;margin:0}
+.lately .blocks .m{bottom:9px;margin:0;font-size:10.5px;line-height:1.3;color:rgba(255,255,255,.85)}
 /* index: the preview sits on the same mat */
 .pv{background:var(--matc);padding:5%;justify-content:center;align-items:center}
 .pv q{padding:0 4%}
@@ -277,7 +277,6 @@ footer nav{gap:22px}
  .cap{grid-template-columns:minmax(0,1fr);row-gap:12px}
  .cap .cb{order:3}
  .lately .blocks{grid-template-columns:repeat(3,minmax(0,1fr))}
- .lately .blocks a{padding:6px 6px 8px}
  footer .big{font-size:clamp(22px,7.4vw,40px);overflow-wrap:anywhere}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.fade{opacity:1;transform:none;transition:none}.stage .base,.sh,.stage .mov,.leaf.turn{transition:none}.leaf.turn .fc::before{animation:none}}
