@@ -134,24 +134,24 @@ document.querySelectorAll('.mov:not([data-scrub])').forEach(v=>{if(still||!('Int
 const fades=document.querySelectorAll('.fade');
 if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{rootMargin:'0px 0px -8% 0px'});fades.forEach(f=>io.observe(f))}else fades.forEach(f=>f.classList.add('in'));
 // lately: things made, plus the log that system-log/update-log.mjs rebuilds each morning
-const MADE=[['2026-12-07','made','vessel, stoneware','vessel','tower'],['2026-12-07','showed','thesis review','thesis',''],['2026-11-17','made','coil cup','cup','cup-side'],['2026-10-16','made','glaze tests','vessel','glaze-all']];
+const MADE=[['2026-12-07','made','vessel, stoneware','vessel','tower'],['2026-12-07','showed','thesis review','thesis','','blueprints of tolerable suffering'],['2026-11-17','made','coil cup','cup','cup-side'],['2026-10-16','made','glaze tests','vessel','glaze-all']];
 const SNAP={updated:'2026-12-10',entries:[['2026-11-27','saved','an untitled image','https://www.are.na/block/2419994'],['2026-11-24','saved','compiling edge effects','https://www.are.na/block/24160052'],['2026-11-24','saved','critical publishing, critical media lab','https://www.are.na/block/29054414'],['2026-11-24','saved','whole earth index','https://www.are.na/block/24155220'],['2026-11-24','saved','metahaven','https://www.are.na/block/583768'],['2026-11-24','saved','silk screen concert poster, pedro “monky” rojas mesa','https://www.are.na/block/46424922'],['2026-11-24','saved','the black experience in design (2022)','https://www.are.na/block/26006655']]};
 const MON=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
 const fmt=d=>{const[,m,dd]=d.split('-');return MON[+m-1]+' '+(+dd)};
-// the grid shows whole rows only, so it ends square instead of trailing off. the oldest saves drop first; things i made always stay
-const fillRows=()=>{const ol=document.getElementById('log'),li=[...ol.children];li.forEach(x=>x.hidden=false);
- // on a computer the sheet takes 6 to 8 across, whichever leaves the fewest out
- if(matchMedia('(min-width: 1101px)').matches){const n=li.length,best=[8,7,6].reduce((b,c)=>n%c<n%b?c:b);ol.style.gridTemplateColumns=`repeat(${best},minmax(0,1fr))`}else ol.style.gridTemplateColumns='';
- const c=getComputedStyle(ol).gridTemplateColumns.split(' ').length;let drop=li.length>c?li.length%c:0;
+// the sheet is three full rows on a computer (four on a phone): 10 across, 12 on a wide screen, 8 on a small one, 3 on a phone.
+// the oldest saves drop first; things i made always stay. with too few to fill, it still ends on a whole row
+const fillRows=()=>{const ol=document.getElementById('log'),li=[...ol.children];li.forEach(x=>x.hidden=false);ol.style.gridTemplateColumns='';
+ const c=getComputedStyle(ol).gridTemplateColumns.split(' ').length,rows=matchMedia('(max-width: 820px)').matches?4:3;
+ const keep=li.length>=c*rows?c*rows:li.length>c?li.length-li.length%c:li.length;let drop=li.length-keep;
  for(let i=li.length-1;i>=0&&drop>0;i--)if(!li[i].classList.contains('mine')){li[i].hidden=true;drop--}};
 addEventListener('resize',()=>fillRows());
 const drawLog=log=>{
-const rows=[...MADE.map(([d,a,t,id,i])=>({d,k:1,a,t,h:'#'+id,i})),...log.entries.map(e=>({d:e[0],k:0,a:e[1],t:e[2],h:e[3],th:e[4],src:e.s}))].sort((x,y)=>y.d.localeCompare(x.d)||y.k-x.k);
+const rows=[...MADE.map(([d,a,t,id,i,w])=>({d,k:1,a,t,h:'#'+id,i,w})),...log.entries.map(e=>({d:e[0],k:0,a:e[1],t:e[2],h:e[3],th:e[4],src:e.s}))].sort((x,y)=>y.d.localeCompare(x.d)||y.k-x.k);
 document.getElementById('log').innerHTML=rows.map(r=>{const ext=/^https?:/.test(r.h),tgt=ext?' target="_blank" rel="noopener"':'';
-  const bare=/^(image|untitled|an untitled image)$/.test(r.t),pic=r.i?I(r.i):r.th;
+  const bare=/^(image|untitled|an untitled image|…|\.\.\.)$/.test(r.t),pic=r.i?I(r.i):r.th;
   // every save shows its picture when are.na has one; only a save with no picture is set as words, on a pale ground
-  const tile=pic?`<span class="tile"><img src="${esc(pic)}" alt="${bare?'a saved image':''}" loading="lazy"></span>`:`<span class="tile t">${esc(r.t)}</span>`;
-  return `<li${r.k?' class="mine"':''}><a href="${esc(r.h)}"${tgt}>${tile}<span class="m">${fmt(r.d)} · ${ext?esc(r.src||'are.na'):esc(r.a)}</span>${pic&&!bare?`<span class="nm">${esc(r.t)}</span>`:''}</a></li>`}).join('');
+  const tile=pic?`<span class="tile"><img src="${esc(pic)}" alt="${bare?'a saved image':''}" loading="lazy"></span>`:`<span class="tile t">${esc(r.w||r.t)}</span>`;
+  return `<li${r.k?' class="mine"':''}><a href="${esc(r.h)}"${tgt}>${tile}<span class="m">${fmt(r.d)} · ${ext?esc(r.src||'are.na'):esc(r.a)}</span>${(pic&&!bare)||r.w?`<span class="nm">${esc(r.t)}</span>`:''}</a></li>`}).join('');
 fillRows();
 document.getElementById('syn').textContent='what i make, and what i save to are.na and watch on letterboxd, newest first. it syncs each morning, last on '+fmt(log.updated)+'.';
 };
