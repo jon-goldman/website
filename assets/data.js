@@ -8,24 +8,26 @@ const dot=n=>INK[n]?`<i class="dot" style="--c:${INK[n]}" aria-hidden="true"></i
 // true scale: the tallest print (green water, 16.25 in) gets the full xl height, the rest in proportion
 const TALL=16.25;
 const TREE='a tree at lake tahoe, shot on 35mm film and mirrored, printed in two inks that sit a little off-register. the first run sold out at the brooklyn fine art print fair in a day and a half.';
-// the book, in reading order. kind: pic | tri | words. size: xl lg md sm wd. side: l r c.
+// the book, in reading order: family, then money, then prints and clay. kind: pic | tri | words. size: xl lg md sm wd. side: l r c.
 // make: other views, or the ink passes of a print (plate:true puts each on its own sheet)
 const S=[
  {id:'book',t:'and don\'t say it\'s interesting',m:'2020– · hand-bound artist book',kind:'book',img:'book-cover',pv:'book-16',size:'bk9',side:'r',line:'and don\'t say it\'s interesting',alt:'The collage cover in ochre, with cobalt and white paint, gold leaf and a handwritten address',
   p:['my great-aunt eleanor\'s 1999 letter and sixty years of family records, typewriter strikethroughs kept.'],
   pages:[['01','the opening note, september 2024'],['10','brighton beach, and a school letter from 1952'],['13','naturalization papers and a census sheet'],['14','a dictionary of gypsy life and lore'],['16','eleanor\'s letter about the hurricane, 1964'],['17','the letter, page two, and the house'],['18','a birth certificate and a growth chart'],['20','ma greene and husband jack, 1967'],['21','postcards from wake island and vietnam'],['23','flowers, and a letter from 1969'],['27','obituaries, 1969'],['28','a letter from 12/24/70'],['29','the miami review, february 1969']]},
- {id:'film',t:'past projections',m:'2026 · film, about 6 min · super 8 and vhs',kind:'pic',img:'film-loop',loop:'film-loop',size:'xl',side:'l',line:'born in győr in 1894. she claimed 1900.',alt:'Super 8 of a child in a red snowsuit climbing a snowy path, layered over other footage',
+ {id:'film',t:'past projections',m:'2026 · film, about 6 min · super 8 and vhs',kind:'pic',img:'film-vhs',loop:'film-loop',loopOnCover:1,size:'xl',side:'l',line:'born in győr in 1894. she claimed 1900.',alt:'A VHS frame of a woman in a patterned dress, stamped 9:52 PM 7/12/93, cut over other footage',
   p:['1960s super 8 and a vhs interview with ma green, cut over each other. “born in győr in 1894. she claimed 1900.”'],
-  make:[['film-title','title'],['film-snow','super 8, 1960s'],['film-vhs','vhs, 1993'],['film-cutout','snow'],['film-baby','a baby, on tv']],makeLabel:'stills'},
+  make:[['film-title','title'],['film-snow','super 8, 1960s'],['film-cutout','snow'],['film-baby','a baby, on tv']],makeLabel:'more stills'},
+ {id:'matador',t:'matador',paper:1,m:'2026 · risograph, 15 × 10.5 in, edition of 25 · with ezgi eyigor',kind:'pic',img:'print-ring',size:'wd7',side:'r',ins:[4.6,3.0,4.6,2.1],h:10.5,inks:['scarlet','purple','black'],alt:'A bullfight in red and violet: three matadors and three bulls before a full stand',
+  p:['a bullfight, from an old family photo that was last printed in 2003. we left in the seams from the old scan.'],
+  make:[['matador-1','pass 1 · scarlet',1],['matador-2','pass 2 · purple',1],['matador-3','pass 3 · black',1]],makeLabel:'ink by ink'},
+ {id:'thesis',t:'blueprints of tolerable suffering',m:'2025–27 · mfa thesis · reviewed dec 7',kind:'words',line:'blueprints of tolerable suffering',sub:'thesis, in progress',
+  p:['the thesis reads the documents philanthropy runs on: pitch decks, theories of change, impact dashboards. i wrote some of them at robin hood.','in 2021 the expanded child tax credit cut child poverty nearly in half. it expired that december, and the sector carried on with its documents.']},
+ {id:'gospel',t:'the gospel of wealth, annotated',m:'2026 · artist book, in progress',kind:'pic',img:'gospel-chart',size:'lg',side:'l',alt:'A dark screenprint: a bar chart of five hedge fund managers\' avoided taxes beside their gifts to the Robin Hood Foundation, a halftone portrait of Andrew Carnegie and his line on speculation, over a scatter of copper survey marks',
+  p:['i scanned carnegie\'s 1889 essay and work back into it. i redact passages and paste in clippings and charts from the years since. each page gets three inches of margin for what runs off it.','shown here: a screenprint made from the same material.'],soon:'photographs of the book to come'},
  {id:'trees',t:'untitled (tree composition)',m:'2026 · risograph, three colorways, 10 × 15 in · with ezgi eyigor',kind:'tri',ins:[3.2,4.9,3.2,4.8],groups:['tree-sunflower-red','tree-green-teal','tree-purple-pink'],imgs:['print-tree-red','print-tree-green','print-tree-violet'],
   alts:['The mirrored tree in sunflower and bright red','The mirrored tree in kelly green and teal','The mirrored tree in purple and fluorescent pink'],
   p:[TREE],link:['https://backyardpress.club','at backyard press club'],paper:1,
   make:[['tree-sunflower-red-1','pass 1 · sunflower',1],['tree-sunflower-red-2','pass 2 · bright red',1],['tree-green-teal-1','pass 1 · kelly green',1],['tree-green-teal-2','pass 2 · teal',1],['tree-purple-pink-1','pass 1 · purple',1],['tree-purple-pink-2','pass 2 · fluorescent pink',1]],makeLabel:'ink by ink'},
- {id:'matador',t:'matador',paper:1,m:'2026 · risograph, 15 × 10.5 in, edition of 25 · with ezgi eyigor',kind:'pic',img:'print-ring',size:'wd7',side:'l',ins:[4.6,3.0,4.6,2.1],h:10.5,inks:['scarlet','purple','black'],alt:'A bullfight in red and violet: three matadors and three bulls before a full stand',
-  p:['a bullfight, from an old family photo that was last printed in 2003. we left in the seams from the old scan.'],
-  make:[['matador-1','pass 1 · scarlet',1],['matador-2','pass 2 · purple',1],['matador-3','pass 3 · black',1]],makeLabel:'ink by ink'},
- {id:'gospel',t:'the gospel of wealth, annotated',m:'2026 · artist book, in progress',kind:'pic',img:'gospel-chart',size:'lg',side:'r',alt:'A dark screenprint: a bar chart of five hedge fund managers\' avoided taxes beside their gifts to the Robin Hood Foundation, a halftone portrait of Andrew Carnegie and his line on speculation, over a scatter of copper survey marks',
-  p:['i scanned carnegie\'s 1889 essay and work back into it. i redact passages and paste in clippings and charts from the years since. each page gets three inches of margin for what runs off it.','shown here: a screenprint made from the same material.'],soon:'photographs of the book to come'},
  {id:'water',t:'green water',m:'2026 · risograph, 10.5 × 16.25 in, edition of 25 · with ezgi eyigor',kind:'pic',img:'print-water',size:'xl',side:'l',ins:[2.2,4.6,3.0,3.3],h:16.25,inks:['sunflower','light lime','kelly green','blue'],alt:'Water in yellow-green, orange and blue, with leaves reflected on its surface',
   p:['water at akyaka, on the turkish coast, from a 35mm photo, with leaves reflected on the surface. four inks.'],
   make:[['green-water-1','pass 1 · sunflower',1],['green-water-2','pass 2 · light lime',1],['green-water-3','pass 3 · kelly green',1],['green-water-4','pass 4 · blue',1]],makeLabel:'ink by ink'},
@@ -38,9 +40,7 @@ const S=[
   p:['coils left showing, outside and in. the handle holds the bowl to its stem.'],
   make:[['cup-top','from above'],['cup-back','from behind']]},
  {id:'glaze',t:'glaze tests',m:'2026 · ceramics',kind:'pic',img:'glaze-lead',size:'md',side:'l',alt:'Three glazed test blocks: speckled green over red, deep violet, and gloss black',
-  p:['test blocks in black, cobalt, violet, green and grey.'],make:[['glaze-all','all of them'],['glaze-pile','stacked'],['glaze-green','green over red'],['glaze-open','the open end'],['block','one block, unglazed side']],makeLabel:'more of the set'},
- {id:'thesis',t:'blueprints of tolerable suffering',m:'2025–27 · mfa thesis · reviewed dec 7',kind:'words',line:'blueprints of tolerable suffering',sub:'thesis, in progress',
-  p:['the thesis reads the documents philanthropy runs on: pitch decks, theories of change, impact dashboards. i wrote some of them at robin hood.','in 2021 the expanded child tax credit cut child poverty nearly in half. it expired that december, and the sector carried on with its documents.']}
+  p:['test blocks in black, cobalt, violet, green and grey.'],make:[['glaze-all','all of them'],['glaze-pile','stacked'],['glaze-green','green over red'],['glaze-open','the open end'],['block','one block, unglazed side']],makeLabel:'more of the set'}
 ];
 // the rest of the index: works without a spread yet
 const MORE=[
