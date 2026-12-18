@@ -20,9 +20,9 @@ a:focus-visible,button:focus-visible,tr:focus-visible{outline:2px solid var(--in
 .w{width:min(1440px,92vw);margin:0 auto}
 header{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 24px;padding:14px 0 8px;height:58px;box-sizing:border-box}
 /* the bar always matches what is under it: white on white, and over the speckletone it shows the same sheet,
-   lined up and faded the same way (main.js sets --pa, how much paper shows, and --py, where the sheet starts) */
+   lined up and faded the same way (main.js sets --pa0/--pa1, how much paper shows at the bar's top and bottom edge, and --py, where the sheet starts) */
 header::before,.pgbar::before{content:'';position:absolute;z-index:-1;top:0;bottom:0;left:calc(50% - 50vw);width:100vw;background:var(--bg)}
-header::after{content:'';position:absolute;z-index:-1;top:0;bottom:0;left:calc(50% - 50vw);width:100vw;pointer-events:none;opacity:calc(var(--pa,0) * .5);background:#f6f1e6 url(../img/speckle.png) 0 var(--py,0)/512px 512px}
+header::after{content:'';position:absolute;z-index:-1;top:0;bottom:0;left:calc(50% - 50vw);width:100vw;pointer-events:none;opacity:.5;background:#f6f1e6 url(../img/speckle.png) 0 var(--py,0)/512px 512px;-webkit-mask-image:linear-gradient(rgba(0,0,0,var(--pa0,0)),rgba(0,0,0,var(--pa1,0)));mask-image:linear-gradient(rgba(0,0,0,var(--pa0,0)),rgba(0,0,0,var(--pa1,0)))}
 .me{font-weight:500;text-decoration:none}
 .rh{display:none}
 nav{display:flex;gap:20px;flex-wrap:wrap}nav a{text-decoration:none;padding:10px 0}
@@ -152,6 +152,8 @@ footer{display:flex;gap:8px 22px;flex-wrap:wrap}
 .wd7{--span:7}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .fade{opacity:0;transform:translateY(18px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}.fade.in{opacity:1;transform:none}
+/* the speckletone run never fades in: a fading sheet would not match the bar above it, and fading the prints alone would cut multiply and flash their white paper */
+.spk.fade{opacity:1;transform:none;transition:none}
 /* work/<id>/: a page of its own for each work. the way back stays pinned at the top */
 .pgbar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 24px;padding:14px 0 8px;height:58px}
 .pgbar .back{font-weight:500;text-decoration:none;padding:10px 0}
@@ -228,7 +230,7 @@ footer nav{gap:22px}
 .spk::before{content:'';position:absolute;z-index:-1;top:0;bottom:0;left:calc(50% - 50vw);width:100vw;pointer-events:none;opacity:.5;background:#f6f1e6 url(../img/speckle.png) 0 0/512px 512px;-webkit-mask-image:linear-gradient(transparent,#000 var(--pg),#000 calc(100% - var(--pg)),transparent);mask-image:linear-gradient(transparent,#000 var(--pg),#000 calc(100% - var(--pg)),transparent)}
 .spk:has(+.spk)::before{-webkit-mask-image:linear-gradient(transparent,#000 var(--pg));mask-image:linear-gradient(transparent,#000 var(--pg))}
 .spk+.spk::before{-webkit-mask-image:linear-gradient(#000 calc(100% - var(--pg)),transparent);mask-image:linear-gradient(#000 calc(100% - var(--pg)),transparent)}
-.spk:has(+.spk)+.spk::before,.spk+.spk:has(+.spk)::before{-webkit-mask-image:none;mask-image:none}
+.spk+.spk:has(+.spk)::before{-webkit-mask-image:none;mask-image:none}
 .spk:not(:has(+.spk)){padding-bottom:var(--pg)}
 .spk .base,.spk .tri img{mix-blend-mode:multiply}
 .pno{grid-column:1/span 2;font:500 clamp(32px,3vw,52px)/.82 "DM Mono",ui-monospace,monospace;letter-spacing:-.05em}
