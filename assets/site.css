@@ -15,7 +15,11 @@ a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-und
 a:hover,button:hover{color:var(--mute)}
 a:focus-visible,button:focus-visible,tr:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .w{width:min(1440px,92vw);margin:0 auto}
-header{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 24px;padding:14px 0 8px;height:58px;box-sizing:border-box}
+header{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 24px;padding:14px 0 8px;height:58px;box-sizing:border-box}
+/* the bar always matches what is under it: white on white, and over the speckletone it shows the same sheet,
+   lined up and faded the same way (main.js sets --pa, how much paper shows, and --py, where the sheet starts) */
+header::before,.pgbar::before{content:'';position:absolute;z-index:-1;top:0;bottom:0;left:calc(50% - 50vw);width:100vw;background:var(--bg)}
+header::after{content:'';position:absolute;z-index:-1;top:0;bottom:0;left:calc(50% - 50vw);width:100vw;pointer-events:none;opacity:calc(var(--pa,0) * .5);background:#f6f1e6 url(../img/speckle.png) 0 var(--py,0)/512px 512px}
 .me{font-weight:500;text-decoration:none}
 nav{display:flex;gap:20px;flex-wrap:wrap}nav a{text-decoration:none;padding:10px 0}
 img{display:block;max-width:100%;height:auto}
@@ -156,7 +160,7 @@ footer{display:flex;gap:8px 22px;flex-wrap:wrap;padding:clamp(80px,14vh,160px) 0
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .fade{opacity:0;transform:translateY(18px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}.fade.in{opacity:1;transform:none}
 /* work/<id>/: a page of its own for each work. the way back stays pinned at the top */
-.pgbar{position:sticky;top:0;z-index:2;background:#fff;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 24px;padding:14px 0 8px;height:58px;border-bottom:1px solid var(--rule)}
+.pgbar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 24px;padding:14px 0 8px;height:58px}
 .pgbar .back{font-weight:500;text-decoration:none;padding:10px 0}
 .pgbar nav{align-items:baseline}.pgbar nav span{padding:10px 0}
 .pgb{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gap);padding:clamp(40px,8vh,96px) 0 0;align-items:start}
@@ -184,6 +188,16 @@ footer{display:flex;gap:8px 22px;flex-wrap:wrap;padding:clamp(80px,14vh,160px) 0
 .pgb.solo .pgt p{font-size:clamp(20px,1.7vw,24px);line-height:1.35;max-width:26em}
 .pgend{display:flex;justify-content:space-between;align-items:baseline;gap:16px 40px;flex-wrap:wrap;border-top:1px solid var(--ink);margin-top:clamp(96px,16vh,180px);padding:16px 0 56px}
 .pgend .nx{font-size:clamp(20px,1.7vw,26px);font-weight:500;text-decoration:none}
+/* side spreads: the caption sits a fixed step from the object, not at a fixed column, so a print shown small (true scale) keeps its caption close */
+@media(min-width:821px){
+ .spread:is(.l,.r):not(.bk9){column-gap:calc(var(--gap) * 1.5)}
+ .spread.l:not(.bk9){grid-template-columns:fit-content(calc(var(--span) / 12 * 100%)) minmax(0,30em);justify-content:start}
+ .spread.r:not(.bk9){grid-template-columns:minmax(0,30em) fit-content(calc(var(--span) / 12 * 100%));justify-content:end}
+ .spread.l:not(.bk9)>.pic,.spread.r:not(.bk9)>.cap{grid-column:1}
+ .spread.l:not(.bk9)>.cap,.spread.r:not(.bk9)>.pic{grid-column:2}
+ .spread.flat:is(.l,.r):not(.bk9){grid-template-columns:minmax(0,1fr)}
+ .spread.flat:is(.l,.r):not(.bk9)>*{grid-column:1/-1}
+}
 @media(max-width:820px){
  .cover,.spread,.before{grid-template-columns:minmax(0,1fr)}
  .cover .pic,.cover .txt,.spread>*,.before h2,.before .cols{grid-column:1/-1!important;order:0!important}

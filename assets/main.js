@@ -147,3 +147,11 @@ rowsEl.addEventListener('mouseover',e=>{const x=e.target.closest('[data-n]');if(
 rowsEl.addEventListener('focusin',e=>{const x=e.target.closest('[data-n]');if(x)peek(+x.dataset.n)});
 rowsEl.addEventListener('mouseleave',()=>pv.classList.remove('on'));
 }
+// the sticky bar shows the paper under it: how strongly the speckletone sheet shows at the bar, and where its texture sits
+{const hd=document.querySelector('header'),sh=[...document.querySelectorAll('.spk')];let q=0;
+ const paint=()=>{q=0;const y=hd.offsetHeight/2,F=Math.min(360,Math.max(220,innerHeight*.34));let a=0,py=0;
+  for(const s of sh){const r=s.getBoundingClientRect();if(y<r.top||y>r.bottom)continue;
+   const inTop=!(s.previousElementSibling&&s.previousElementSibling.classList.contains('spk')),inBot=!(s.nextElementSibling&&s.nextElementSibling.classList.contains('spk'));
+   a=Math.min(inTop?(y-r.top)/F:1,inBot?(r.bottom-y)/F:1,1);py=r.top;break}
+  hd.style.setProperty('--pa',Math.max(0,a).toFixed(3));hd.style.setProperty('--py',py.toFixed(1)+'px')};
+ addEventListener('scroll',()=>{if(!q)q=requestAnimationFrame(paint)},{passive:true});addEventListener('resize',paint);paint()}
