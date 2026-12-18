@@ -12,7 +12,7 @@ to look at it locally: `python3 -m http.server` in this folder, then open http:/
 
 ## rules for the design
 
-a catalogue: a title page with the contents, then each work as a numbered plate on a grey mat (#f1f1f1), with a three-column label under it. lately is a contact sheet of hairline cells. white page, plain black type (archivo, dm mono), color only from the prints. speckletone paper only as the mat under the tree and matador prints. no grain, halftones, beige, serif, blue links, fluorescent pink or dark mode. hover stays subtle. copy is lowercase, plain and specific.
+a catalogue: a title page with the contents, then each work as a numbered plate on a grey mat (#f1f1f1; speckletone paper under every print, and no mat for the ceramics, which float on the white page), with a three-column label under it. lately is a contact sheet of hairline cells. white page, plain black type (archivo, dm mono), color only from the prints.  no grain, halftones, beige, serif, blue links, fluorescent pink or dark mode. hover stays subtle. copy is lowercase, plain and specific.
 
 ## still missing
 

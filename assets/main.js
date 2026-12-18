@@ -13,8 +13,8 @@ const art=s=>{
 // how big the work sits on its mat. prints keep their true size against each other (green water, the tallest, is the biggest)
 const K={xl:.84,lg:.74,md:.62,sm:.5,wd7:.62,bk9:.8};
 const k=s=>s.h?s.h/TALL*.84:s.kind==='tri'?.66:K[s.size]||.74;
-const obj=s=>/ceramics/.test(s.m);
-document.getElementById('work').innerHTML=S.map(s=>`<section class="plate fade k-${s.kind}${obj(s)?' obj':''}" id="${s.id}" aria-label="${esc(s.t)}" style="--k:${k(s).toFixed(3)}"><div class="pno" aria-hidden="true">${no(s.id)}</div><div class="mat${s.paper?' paper':''}">${art(s)}</div>${cap(s)}</section>`).join('');
+const obj=s=>/ceramics/.test(s.m),riso=s=>/risograph/.test(s.m);
+document.getElementById('work').innerHTML=S.map(s=>`<section class="plate fade k-${s.kind}${obj(s)?' obj':''}" id="${s.id}" aria-label="${esc(s.t)}" style="--k:${k(s).toFixed(3)}"><div class="pno" aria-hidden="true">${no(s.id)}</div><div class="mat${s.paper||riso(s)?' paper':''}">${art(s)}</div>${cap(s)}</section>`).join('');
 // the contents on the title page: every plate, by number
 {const t=document.getElementById('toc');if(t)t.innerHTML=ix.map((r,i)=>`<li${r.s?'':' class="np"'}><a href="${r.s?'#'+r.id:'work/'+r.id+'/'}"><span class="m">${r.s?'pl.':'no.'} ${String(i+1).padStart(2,'0')}</span><span>${esc(r.t)}</span><span class="m">${esc(r.y)}</span></a></li>`).join('')}
 // robin hood comes right after the thesis, which names it
