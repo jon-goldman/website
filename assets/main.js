@@ -1,22 +1,29 @@
 // the main page: spreads, how each was made, the book, lately, the index
 {
-const cap=s=>`<div class="cap"><h3>${esc(s.t)}</h3><div class="m">${esc(s.m)}</div>${s.inks?`<div class="inks m">${s.inks.map(n=>`<span>${dot(n)}${esc(n)}</span>`).join('')}</div>`:''}${s.p.map(x=>`<p>${x}</p>`).join('')}${s.pages?`<div class="bkbar m" role="group" aria-label="turn the pages"><button type="button" data-d="-1" disabled>back</button><span class="bkn" aria-live="polite">cover</span><button type="button" data-d="1">open</button></div>`:''}<div class="acts">${s.make?`<button class="open" type="button" aria-expanded="false" data-make="${s.id}">${s.makeLabel||'more views'}</button>`:''}<a href="work/${s.id}/">full page</a>${s.link?`<a href="${s.link[0]}">${esc(s.link[1])}</a>`:''}</div></div>`;
-const body=s=>{
- if(s.side==='c'&&s.kind==='pic')return `<figure class="fig"><div class="pic"><div class="stage"><img class="base" src="${I(s.img)}" alt="${esc(s.alt)}" loading="lazy"></div></div>${cap(s)}</figure>`;
- if(s.kind==='book')return `<div class="pic"><div class="bk shut" tabindex="0" role="group" aria-roledescription="book" aria-label="${esc(s.t)}, cover"><img class="bkcov" src="${I(s.img)}" alt="${esc(s.alt)}"><div class="bkb"><div class="pg pl"><img alt=""></div><div class="pg pr"><img alt=""></div><div class="leaf" aria-hidden="true"><div class="fc f"><img alt=""></div><div class="fc b"><img alt=""></div></div></div></div></div>`+cap(s);
- if(s.kind==='words')return `<div class="words"><q>${s.line}</q><span class="m">${esc(s.sub)}</span></div>`+cap(s);
- if(s.kind==='tri')return `<div class="pic" style="grid-column:1/-1;display:block"><div class="tri">${s.imgs.map((n,i)=>`<div class="stage"><img class="base" src="${I(n)}" alt="${esc(s.alts[i])}" loading="lazy"></div>`).join('')}</div></div>`+cap({...s}).replace('class="cap"','class="cap" style="grid-column:1/span 5"');
- return `<div class="pic"><div class="stage"><img class="base" src="${I(s.img)}" alt="${esc(s.alt)}" loading="lazy">${s.loop&&!s.loopOnCover?`<video class="mov" ${s.scrub?'data-scrub data-src':'src'}="img/${s.loop}.mp4" muted ${s.scrub?'':'loop '}playsinline preload="none" aria-hidden="true"></video>`:''}</div></div>`+cap(s);
+const no=id=>{const n=ix.findIndex(r=>r.id===id);return n<0?'':String(n+1).padStart(2,'0')};
+// each work is a plate in a catalogue: its number, the work on a grey mat, then a label in three columns
+// (title and facts | inks and what you can do | what it is)
+const cap=s=>`<div class="cap"><div class="ca"><h3>${esc(s.t)}</h3><div class="m">${esc(s.m)}</div></div><div class="cb">${s.inks?`<div class="inks m">${s.inks.map(n=>`<span>${dot(n)}${esc(n)}</span>`).join('')}</div>`:''}${s.pages?`<div class="bkbar m" role="group" aria-label="turn the pages"><button type="button" data-d="-1" disabled>back</button><span class="bkn" aria-live="polite">cover</span><button type="button" data-d="1">open</button></div>`:''}<div class="acts">${s.make?`<button class="open" type="button" aria-expanded="false" data-make="${s.id}">${s.makeLabel||'more views'}</button>`:''}<a href="work/${s.id}/">full page</a>${s.link?`<a href="${s.link[0]}">${esc(s.link[1])}</a>`:''}</div></div><div class="cc">${s.p.map(x=>`<p>${x}</p>`).join('')}</div></div>`;
+const art=s=>{
+ if(s.kind==='book')return `<div class="pic"><div class="bk shut" tabindex="0" role="group" aria-roledescription="book" aria-label="${esc(s.t)}, cover"><img class="bkcov" src="${I(s.img)}" alt="${esc(s.alt)}"><div class="bkb"><div class="pg pl"><img alt=""></div><div class="pg pr"><img alt=""></div><div class="leaf" aria-hidden="true"><div class="fc f"><img alt=""></div><div class="fc b"><img alt=""></div></div></div></div></div>`;
+ if(s.kind==='words')return `<div class="pic words"><q>${s.line}</q><span class="m">${esc(s.sub)}</span></div>`;
+ if(s.kind==='tri')return `<div class="pic"><div class="tri">${s.imgs.map((n,i)=>`<div class="stage"><img class="base" src="${I(n)}" alt="${esc(s.alts[i])}" loading="lazy"></div>`).join('')}</div></div>`;
+ return `<div class="pic"><div class="stage"><img class="base" src="${I(s.img)}" alt="${esc(s.alt)}" loading="lazy">${s.loop&&!s.loopOnCover?`<video class="mov" ${s.scrub?'data-scrub data-src':'src'}="img/${s.loop}.mp4" muted ${s.scrub?'':'loop '}playsinline preload="none" aria-hidden="true"></video>`:''}</div></div>`;
 };
-document.getElementById('work').innerHTML=S.map(s=>`<section class="spread fade ${s.kind==='pic'||s.kind==='book'?s.side+' '+s.size:''}${s.paper?' spk':''}" id="${s.id}" aria-label="${esc(s.t)}"${s.h?` style="--mh:calc(min(84svh,1040px) * ${(s.h/TALL).toFixed(3)})"`:''}>${body(s)}</section>`).join('');
+// how big the work sits on its mat. prints keep their true size against each other (green water, the tallest, is the biggest)
+const K={xl:.84,lg:.74,md:.62,sm:.5,wd7:.62,bk9:.8};
+const k=s=>s.h?s.h/TALL*.84:s.kind==='tri'?.66:K[s.size]||.74;
+const obj=s=>/ceramics/.test(s.m);
+document.getElementById('work').innerHTML=S.map(s=>`<section class="plate fade k-${s.kind}${obj(s)?' obj':''}" id="${s.id}" aria-label="${esc(s.t)}" style="--k:${k(s).toFixed(3)}"><div class="pno" aria-hidden="true">${no(s.id)}</div><div class="mat${s.paper?' paper':''}">${art(s)}</div>${cap(s)}</section>`).join('');
+// the contents on the title page: every plate, by number
+{const t=document.getElementById('toc');if(t)t.innerHTML=ix.map((r,i)=>`<li${r.s?'':' class="np"'}><a href="${r.s?'#'+r.id:'work/'+r.id+'/'}"><span class="m">${r.s?'pl.':'no.'} ${String(i+1).padStart(2,'0')}</span><span>${esc(r.t)}</span><span class="m">${esc(r.y)}</span></a></li>`).join('')}
 // robin hood comes right after the thesis, which names it
 {const b=document.querySelector('.before'),t=document.getElementById('thesis');if(b&&t)t.after(b)}
 // the cover film holds still for anyone who asked for less motion
 {const v=document.querySelector('.cover video');if(v&&matchMedia('(prefers-reduced-motion: reduce)').matches){v.removeAttribute('autoplay');v.pause()}}
 // captions line up with the ink, not with the white paper margin the scan keeps
-const lineUp=()=>S.filter(s=>s.ins).forEach(s=>{const sec=document.getElementById(s.id),c=sec.querySelector('.cap'),im=sec.querySelector('.base');
- if(!im||!im.offsetHeight)return;const b=s.ins[2]/100*im.offsetHeight,l=s.ins[3]/100*im.offsetWidth;
- if(s.side==='c'){c.style.paddingLeft=l+'px';c.style.marginTop=Math.max(8,30-b)+'px'}else if(s.kind==='tri')c.style.marginTop=(-b)+'px';else c.style.paddingBottom=b+'px'});
+// (the label sits under the mat now, so nothing needs lining up with the ink)
+const lineUp=()=>{};
 document.querySelectorAll('.base').forEach(im=>im.complete?0:im.addEventListener('load',lineUp,{once:true}));
 addEventListener('resize',lineUp);lineUp();
 // how it was made. prints come apart ink by ink, each pass its own see-through sheet above the paper,
@@ -133,6 +140,8 @@ const MON=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','de
 const fmt=d=>{const[,m,dd]=d.split('-');return MON[+m-1]+' '+(+dd)};
 // the grid shows whole rows only, so it ends square instead of trailing off. the oldest saves drop first; things i made always stay
 const fillRows=()=>{const ol=document.getElementById('log'),li=[...ol.children];li.forEach(x=>x.hidden=false);
+ // on a computer the sheet takes 6 to 8 across, whichever leaves the fewest out
+ if(matchMedia('(min-width: 1101px)').matches){const n=li.length,best=[8,7,6].reduce((b,c)=>n%c<n%b?c:b);ol.style.gridTemplateColumns=`repeat(${best},minmax(0,1fr))`}else ol.style.gridTemplateColumns='';
  const c=getComputedStyle(ol).gridTemplateColumns.split(' ').length;let drop=li.length>c?li.length%c:0;
  for(let i=li.length-1;i>=0&&drop>0;i--)if(!li[i].classList.contains('mine')){li[i].hidden=true;drop--}};
 addEventListener('resize',()=>fillRows());
@@ -142,7 +151,7 @@ document.getElementById('log').innerHTML=rows.map(r=>{const ext=/^https?:/.test(
   const bare=/^(image|untitled|an untitled image)$/.test(r.t),pic=r.i?I(r.i):r.th;
   // every save shows its picture when are.na has one; only a save with no picture is set as words, on a pale ground
   const tile=pic?`<span class="tile"><img src="${esc(pic)}" alt="${bare?'a saved image':''}" loading="lazy"></span>`:`<span class="tile t">${esc(r.t)}</span>`;
-  return `<li${r.k?' class="mine"':''}><a href="${esc(r.h)}"${tgt}>${tile}<span class="m">${fmt(r.d)} · ${esc(r.a)}${ext?' · '+esc(r.src||'are.na'):''}</span>${pic&&!bare?`<span class="nm">${esc(r.t)}</span>`:''}</a></li>`}).join('');
+  return `<li${r.k?' class="mine"':''}><a href="${esc(r.h)}"${tgt}>${tile}<span class="m">${fmt(r.d)} · ${ext?esc(r.src||'are.na'):esc(r.a)}</span>${pic&&!bare?`<span class="nm">${esc(r.t)}</span>`:''}</a></li>`}).join('');
 fillRows();
 document.getElementById('syn').textContent='what i make, and what i save to are.na and watch on letterboxd, newest first. it syncs each morning, last on '+fmt(log.updated)+'.';
 };
@@ -174,3 +183,7 @@ peek(0);
    a=Math.min(inTop?(y-r.top)/F:1,inBot?(r.bottom-y)/F:1,1);py=r.top;break}
   hd.style.setProperty('--pa',Math.max(0,a).toFixed(3));hd.style.setProperty('--py',py.toFixed(1)+'px')};
  addEventListener('scroll',()=>{if(!q)q=requestAnimationFrame(paint)},{passive:true});addEventListener('resize',paint);paint()}
+
+// the name sits large on the cover; the bar only carries it once the cover has scrolled away
+{const mast=document.getElementById('mast'),hd=document.querySelector('header');
+ if(mast&&'IntersectionObserver' in window)new IntersectionObserver(([e])=>hd.classList.toggle('atop',e.isIntersecting),{rootMargin:'-58px 0px 0px 0px'}).observe(mast);else hd.classList.remove('atop')}

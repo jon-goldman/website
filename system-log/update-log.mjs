@@ -10,7 +10,7 @@ import { readFile, writeFile } from "node:fs/promises";
 
 const ARENA_SLUG = "stuff-zcbcavantta";
 const LETTERBOXD_USER = "jongoldman";
-const MAX_ROWS = 10; // how deep the log runs — change here
+const MAX_ROWS = 28; // how deep the log runs — change here. 28 saves + the 4 made things fill 4 rows of 8
 
 // ── are.na ──────────────────────────────────────────────────────────
 export function parseArena(json) {
@@ -49,6 +49,7 @@ export function parseLetterboxd(xml) {
       item: clean(film),
       source: "letterboxd",
       url: pick(raw, "link") || undefined,
+      thumb: poster(raw),
     });
   }
   return out;
@@ -59,6 +60,12 @@ async function fetchLetterboxd() {
   const res = await fetch(url, { headers: { "User-Agent": "live-system-log" } });
   if (!res.ok) throw new Error(`letterboxd ${res.status}`);
   return parseLetterboxd(await res.text());
+}
+
+// the diary item's description starts with the film's poster
+export function poster(raw) {
+  const m = String(raw).match(/<img\s+src="(https:\/\/[^"]+)"/);
+  return m ? m[1] : undefined;
 }
 
 // ── helpers ─────────────────────────────────────────────────────────
