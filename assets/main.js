@@ -14,7 +14,7 @@ const art=s=>{
 const K={xl:.84,lg:.74,md:.62,sm:.5,wd7:.62,bk9:.8};
 const k=s=>s.h?s.h/TALL*.84:s.kind==='tri'?.66:K[s.size]||.74;
 const obj=s=>/ceramics/.test(s.m),riso=s=>/risograph/.test(s.m);
-document.getElementById('work').innerHTML=S.map(s=>`<section class="plate fade k-${s.kind}${obj(s)?' obj':''}" id="${s.id}" aria-label="${esc(s.t)}" style="--k:${k(s).toFixed(3)}"><div class="pno" aria-hidden="true">${no(s.id)}</div><div class="mat${s.paper||riso(s)?' paper':''}">${art(s)}</div>${cap(s)}</section>`).join('');
+document.getElementById('work').innerHTML=S.map(s=>`<section class="plate fade k-${s.kind}${obj(s)?' obj':''}${s.paper||riso(s)?' spk':''}" id="${s.id}" aria-label="${esc(s.t)}" style="--k:${k(s).toFixed(3)}"><div class="pno" aria-hidden="true">${no(s.id)}</div><div class="mat">${art(s)}</div>${cap(s)}</section>`).join('');
 // the contents on the title page: every plate, by number
 {const t=document.getElementById('toc');if(t)t.innerHTML=ix.map((r,i)=>`<li${r.s?'':' class="np"'}><a href="${r.s?'#'+r.id:'work/'+r.id+'/'}"><span class="m">${r.s?'pl.':'no.'} ${String(i+1).padStart(2,'0')}</span><span>${esc(r.t)}</span><span class="m">${esc(r.y)}</span></a></li>`).join('')}
 // robin hood comes right after the thesis, which names it
@@ -177,7 +177,7 @@ peek(0);
 }
 // the sticky bar shows the paper under it: how strongly the speckletone sheet shows at the bar, and where its texture sits
 {const hd=document.querySelector('header'),sh=[...document.querySelectorAll('.spk')];let q=0;
- const paint=()=>{q=0;const y=hd.offsetHeight/2,F=Math.min(360,Math.max(220,innerHeight*.34));let a=0,py=0;
+ const paint=()=>{q=0;const y=hd.offsetHeight/2,F=innerWidth<=820?80:Math.min(160,Math.max(96,innerHeight*.14));let a=0,py=0;
   for(const s of sh){const r=s.getBoundingClientRect();if(y<r.top||y>r.bottom)continue;
    const inTop=!(s.previousElementSibling&&s.previousElementSibling.classList.contains('spk')),inBot=!(s.nextElementSibling&&s.nextElementSibling.classList.contains('spk'));
    a=Math.min(inTop?(y-r.top)/F:1,inBot?(r.bottom-y)/F:1,1);py=r.top;break}
