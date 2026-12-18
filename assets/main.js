@@ -131,12 +131,19 @@ const MADE=[['2026-12-07','made','vessel, stoneware','vessel','tower'],['2026-12
 const SNAP={updated:'2026-12-10',entries:[['2026-11-27','saved','an untitled image','https://www.are.na/block/2419994'],['2026-11-24','saved','compiling edge effects','https://www.are.na/block/24160052'],['2026-11-24','saved','critical publishing, critical media lab','https://www.are.na/block/29054414'],['2026-11-24','saved','whole earth index','https://www.are.na/block/24155220'],['2026-11-24','saved','metahaven','https://www.are.na/block/583768'],['2026-11-24','saved','silk screen concert poster, pedro “monky” rojas mesa','https://www.are.na/block/46424922'],['2026-11-24','saved','the black experience in design (2022)','https://www.are.na/block/26006655']]};
 const MON=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
 const fmt=d=>{const[,m,dd]=d.split('-');return MON[+m-1]+' '+(+dd)};
+// the grid shows whole rows only, so it ends square instead of trailing off. the oldest saves drop first; things i made always stay
+const fillRows=()=>{const ol=document.getElementById('log'),li=[...ol.children];li.forEach(x=>x.hidden=false);
+ const c=getComputedStyle(ol).gridTemplateColumns.split(' ').length;let drop=li.length>c?li.length%c:0;
+ for(let i=li.length-1;i>=0&&drop>0;i--)if(!li[i].classList.contains('mine')){li[i].hidden=true;drop--}};
+addEventListener('resize',()=>fillRows());
 const drawLog=log=>{
 const rows=[...MADE.map(([d,a,t,id,i])=>({d,k:1,a,t,h:'#'+id,i})),...log.entries.map(e=>({d:e[0],k:0,a:e[1],t:e[2],h:e[3],th:e[4],src:e.s}))].sort((x,y)=>y.d.localeCompare(x.d)||y.k-x.k);
-let nb=0;document.getElementById('log').innerHTML=rows.map(r=>{const ext=/^https?:/.test(r.h),tgt=ext?' target="_blank" rel="noopener"':'';
-  const bare=r.th&&/^(image|untitled|an untitled image)$/.test(r.t);
-  const tile=r.i?`<span class="tile"><img src="${I(r.i)}" alt="" loading="lazy"></span>`:bare?`<span class="tile"><img src="${esc(r.th)}" alt="a saved image" loading="lazy"></span>`:`<span class="tile t">${esc(r.t)}</span>`;
-  return `<li${r.i&&nb++<2?' class="big"':''}><a href="${esc(r.h)}"${tgt}>${tile}<span class="m">${fmt(r.d)} · ${esc(r.a)}${ext?' · '+esc(r.src||'are.na'):''}</span>${r.i?`<span class="nm">${esc(r.t)}</span>`:''}</a></li>`}).join('');
+document.getElementById('log').innerHTML=rows.map(r=>{const ext=/^https?:/.test(r.h),tgt=ext?' target="_blank" rel="noopener"':'';
+  const bare=/^(image|untitled|an untitled image)$/.test(r.t),pic=r.i?I(r.i):r.th;
+  // every save shows its picture when are.na has one; only a save with no picture is set as words, on a pale ground
+  const tile=pic?`<span class="tile"><img src="${esc(pic)}" alt="${bare?'a saved image':''}" loading="lazy"></span>`:`<span class="tile t">${esc(r.t)}</span>`;
+  return `<li${r.k?' class="mine"':''}><a href="${esc(r.h)}"${tgt}>${tile}<span class="m">${fmt(r.d)} · ${esc(r.a)}${ext?' · '+esc(r.src||'are.na'):''}</span>${pic&&!bare?`<span class="nm">${esc(r.t)}</span>`:''}</a></li>`}).join('');
+fillRows();
 document.getElementById('syn').textContent='what i make, and what i save to are.na and watch on letterboxd, newest first. it syncs each morning, last on '+fmt(log.updated)+'.';
 };
 drawLog(SNAP);
@@ -148,9 +155,16 @@ rowsEl.innerHTML=ix.map((r,i)=>{const inner=`<span class="m">${String(i+1).padSt
   return `<li><a class="row" href="work/${r.id}/" data-n="${i}">${inner}</a></li>`}).join('');
 const peek=n=>{const r=ix[n];if(!r||!(r.pic||r.line)){pv.classList.remove('on');return}
   pv.innerHTML=r.pic?`<img src="${I(r.pic)}" alt="">`:`<q>${r.line}</q>`;pv.offsetWidth;pv.classList.add('on')};
+// running head: on a computer the bar names the work you are on, like the running head of a printed book
+{const rh=document.getElementById('rh'),secs=[...document.querySelectorAll('#work>section,main~section.end')];let q=0;
+ const name=sec=>{const n=ix.findIndex(r=>r.id===sec.id);return n>=0?String(n+1).padStart(2,'0')+' · '+ix[n].t:(sec.querySelector('h2')||{}).textContent||''};
+ const run=()=>{q=0;const y=innerHeight*.45;let cur=null;for(const s of secs){const r=s.getBoundingClientRect();if(r.top<=y&&r.bottom>y){cur=s;break}}
+  const t=cur?name(cur):'';if(rh.textContent!==t){rh.classList.remove('on');rh.textContent=t;if(t){rh.offsetWidth;rh.classList.add('on')}}};
+ addEventListener('scroll',()=>{if(!q)q=requestAnimationFrame(run)},{passive:true});run()}
 rowsEl.addEventListener('mouseover',e=>{const x=e.target.closest('[data-n]');if(x)peek(+x.dataset.n)});
 rowsEl.addEventListener('focusin',e=>{const x=e.target.closest('[data-n]');if(x)peek(+x.dataset.n)});
-rowsEl.addEventListener('mouseleave',()=>pv.classList.remove('on'));
+// it opens on the first work and keeps the last one you pointed at, so the column is never empty
+peek(0);
 }
 // the sticky bar shows the paper under it: how strongly the speckletone sheet shows at the bar, and where its texture sits
 {const hd=document.querySelector('header'),sh=[...document.querySelectorAll('.spk')];let q=0;
