@@ -4,7 +4,7 @@ jon goldman's site. plain html, css and js, no build step for the main page. it 
 
 - `index.html`: the main page. the works come from `assets/data.js`, drawn by `assets/main.js`.
 - `work/<id>/`: a page for each row of the index. after editing `assets/data.js`, run `node tools/build.mjs` to rewrite them.
-- `cv.html`: the cv, printable.
+- `cv.html`: the cv, one page. `cv.pdf` is the same sheet printed from chrome (letter, no headers or footers).
 - `img/`: photos (jpg), ink plates (`img/layers/*.webp`, transparent), the film loop.
 - `system-log/`: the daily are.na and letterboxd log. `update-log.mjs` runs each morning (`.github/workflows/update-log.yml`) and the "lately" section reads `system-log/entries.json`.
 
