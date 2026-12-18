@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" data-base="../">
+<head>
+<meta charset="utf-8">
+<title>link preview card</title>
+<!-- draws one 1200 × 630 link preview card on a canvas. tools/og.mjs opens it once per page
+     (?p=home, ?p=cv, ?p=<work id>) and saves the result as img/og/<name>.jpg.
+     to look at one card: python3 -m http.server, then http://localhost:8000/tools/og.html?p=matador
+     each card is a plate from the catalogue: the label on the left (plate number, title, year and medium),
+     the work hung flush right. prints sit on speckletone, everything else on the white page. -->
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#ddd}canvas{display:block;width:1200px;height:630px}#out{display:none}</style>
+</head>
+<body>
+<canvas id="c" width="1200" height="630"></canvas>
+<pre id="out"></pre>
+<script src="../assets/data.js"></script>
+<script>
+(async()=>{
+const W=1200,H=630,M=56,LW=372,INK='#111',MUTE='#5f5f5f';
+const SANS='Archivo, system-ui, sans-serif',MONO='"DM Mono", ui-monospace, monospace';
+const p=new URLSearchParams(location.search).get('p')||'home';
+const c=document.getElementById('c'),x=c.getContext('2d');
+await Promise.all(['400 48px Archivo','500 48px Archivo','400 20px "DM Mono"','500 80px "DM Mono"'].map(f=>document.fonts.load(f)));
+const load=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('missing '+src));i.src=src});
+
+// cards that use other pictures than the work's lead one: the film's loop frame is a blur at thumbnail size,
+// so the main page shows the snowsuit still and the film's own card the 1993 vhs interview
+const PICK={home:['film-snow'],film:['film-vhs']};
+const no=id=>{const n=ix.findIndex(r=>r.id===id);return String(n+1).padStart(2,'0')};
+let card;
+if(p==='home')card={big:'jon goldman',lede:'i make artist books, prints, pots and films, mostly out of family records and the paperwork of philanthropy.',meta:'brooklyn · mfa candidate, parsons / the new school'};
+else if(p==='cv')card={big:'jon goldman, cv',meta:'artist books, prints, pots and films. before that, ten years of program and strategy work at robin hood and monitor deloitte.'};
+else{const r=ix.find(r=>r.id===p);if(!r)throw new Error('no work called '+p);const s=r.s||{};
+ card={no:no(p),big:r.t,meta:[r.y,r.m].filter(Boolean).join(' · '),pics:s.kind==='tri'?s.imgs:s.img?[s.img]:[],paper:!!(s.paper||/risograph/.test(s.m||''))}}
+const pics=await Promise.all((PICK[p]||card.pics||[]).map(n=>load(I(n))));
+
+// the page: white, or for prints the speckletone sheet the site lays under them (half-strength paper and speckle)
+x.fillStyle='#fff';x.fillRect(0,0,W,H);
+if(card.paper){const sp=await load(BASE+'img/speckle.png');x.globalAlpha=.5;x.fillStyle='#f6f1e6';x.fillRect(0,0,W,H);
+ const t=document.createElement('canvas');t.width=t.height=512;t.getContext('2d').drawImage(sp,0,0,512,512);
+ x.fillStyle=x.createPattern(t,'repeat');x.fillRect(0,0,W,H);x.globalAlpha=1}
+
+// wrap to a width, at most `max` lines, the last one cut with an ellipsis.
+// a mono line breaks between its ' · ' parts where it can, so '10.5 × 16.25 in' stays together
+const fits=(t,w)=>x.measureText(t).width<=w;
+const words=(t,w)=>{const out=[];let line='';
+ for(const word of t.split(' ')){const tr=line?line+' '+word:word;
+  if(fits(tr,w)||!line)line=tr;else{out.push(line);line=word}}
+ out.push(line);return out};
+const wrap=(t,w,max)=>{let out=[],line='';
+ for(const part of t.split(' · ')){const tr=line?line+' · '+part:part;
+  if(fits(tr,w))line=tr;else if(fits(part,w)){if(line)out.push(line);line=part}
+  else{const ws=words(tr,w);out.push(...ws.slice(0,-1));line=ws[ws.length-1]}}
+ out.push(line);
+ if(out.length>max){out.length=max;let l=out[max-1];while(!fits(l+'…',w))l=l.slice(0,l.lastIndexOf(' '));out[max-1]=l.replace(/[,.·\s]+$/,'')+'…'}
+ return out};
+const set=(font,color,stretch='normal',track=0)=>{x.font=font;x.fillStyle=color;x.fontStretch=stretch;x.letterSpacing=track+'px'};
+const lines=(ls,left,top,lh)=>{ls.forEach((l,i)=>x.fillText(l,left,top+i*lh));return top+(ls.length-1)*lh};
+
+// the work, hung flush right and level with the top margin, several side by side
+const zl=M+LW+48,zw=W-M-zl,zh=H-2*M;
+if(pics.length){const gap=14,n=pics.length,sc=Math.min(...pics.map(im=>Math.min((zw-gap*(n-1))/n/im.width,zh/im.height)));
+ // one scale for all, so three colorways of a print stay the same size
+ let right=W-M;x.globalCompositeOperation=card.paper?'multiply':'source-over';
+ for(const im of [...pics].reverse()){const w=im.width*sc,h=im.height*sc;x.drawImage(im,right-w,M,w,h);right-=w+gap}
+ x.globalCompositeOperation='source-over'}
+const TW=pics.length?LW:W-2*M;
+
+// the label: name at the top, then the plate number, the title, year and medium
+set('500 24px '+SANS,INK);x.fillText('jon goldman',M,M+18);
+if(p==='home'){
+ // the main page: its one line, set like the landing, under the name
+ set('400 30px '+SANS,INK);const ld=wrap(card.lede,TW,6);
+ set('400 20px '+MONO,MUTE);const mt=wrap(card.meta,TW,3);
+ const mtop=H-M-(mt.length-1)*29;lines(mt,M,mtop,29);
+ set('400 30px '+SANS,INK);lines(ld,M,mtop-29-14-(ld.length-1)*37,37);
+}else{
+ const big=pics.length?60:96;
+ if(card.no){set(`500 ${pics.length?84:96}px `+MONO,INK,'normal',-4);x.fillText(card.no,M-4,M+40+(pics.length?84:96)*.8+28)}
+ set('400 20px '+MONO,MUTE);const mt=wrap(card.meta,pics.length?TW:720,pics.length?4:2);
+ set(`500 ${pics.length?44:84}px `+SANS,INK,'semi-expanded',pics.length?-1.4:-3);const tt=wrap(card.big,TW,pics.length?4:2);
+ const lh=pics.length?46:84,mtop=H-M-(mt.length-1)*29;
+ lines(tt,M-2,mtop-29-(pics.length?16:26)-(tt.length-1)*lh,lh);
+ set('400 20px '+MONO,MUTE);lines(mt,M,mtop,29);
+}
+document.getElementById('out').textContent=c.toDataURL('image/jpeg',.86);
+document.title='done';
+})().catch(e=>{document.getElementById('out').textContent='error: '+e.message});
+</script>
+</body>
+</html>
