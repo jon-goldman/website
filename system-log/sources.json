@@ -1,6 +1,6 @@
 {
   "are.na": {
-    "ok": "2026-12-18T13:06:03.149Z",
+    "ok": "2026-12-18T16:33:36.600Z",
     "rows": [
       {
         "date": "2026-12-15",
@@ -85,21 +85,21 @@
     ]
   },
   "letterboxd": {
-    "ok": "2026-12-17T17:00:49.118Z",
+    "ok": "2026-12-18T16:33:36.600Z",
     "rows": [
-      {
-        "date": "2026-06-26",
-        "action": "watched",
-        "item": "Female Trouble",
-        "source": "letterboxd",
-        "url": "https://letterboxd.com/jongoldman/film/female-trouble/"
-      },
       {
         "date": "2026-06-23",
         "action": "watched",
         "item": "My Neighbor Totoro",
         "source": "letterboxd",
         "url": "https://letterboxd.com/jongoldman/film/my-neighbor-totoro/"
+      },
+      {
+        "date": "2026-06-26",
+        "action": "watched",
+        "item": "Female Trouble",
+        "source": "letterboxd",
+        "url": "https://letterboxd.com/jongoldman/film/female-trouble/"
       },
       {
         "date": "2026-06-01",
