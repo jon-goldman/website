@@ -232,7 +232,7 @@ footer nav{gap:22px}
 .spk:not(:has(+.spk)){padding-bottom:var(--pg)}
 .spk .base,.spk .tri img{mix-blend-mode:multiply}
 .pno{grid-column:1/span 2;font:500 clamp(32px,3vw,52px)/.82 "DM Mono",ui-monospace,monospace;letter-spacing:-.05em}
-.mat{grid-column:3/-1;position:relative;z-index:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start}
+.mat{grid-column:3/-1;position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start}
 /* ceramics float on the white page itself, no mat: the photos are shot on white */
 .obj .mat{background:none}
 .mat>.pic{display:flex;justify-content:flex-start;align-items:flex-start;width:100%;min-height:0}
