@@ -16,8 +16,10 @@ a:hover,button:hover{color:var(--mute)}
 a:focus-visible,button:focus-visible,tr:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .w{width:min(1440px,92vw);margin:0 auto}
 header{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 24px;padding:14px 0 8px;height:58px;box-sizing:border-box}
-/* the bar's white runs edge to edge, with a hairline under it, so it never reads as a box floating on the speckletone */
-header::before,.pgbar::before{content:'';position:absolute;z-index:-1;top:0;bottom:0;left:calc(50% - 50vw);width:100vw;background:var(--bg);box-shadow:0 1px 0 var(--rule)}
+/* the bar always matches what is under it: white on white, and over the speckletone it shows the same sheet,
+   lined up and faded the same way (main.js sets --pa, how much paper shows, and --py, where the sheet starts) */
+header::before,.pgbar::before{content:'';position:absolute;z-index:-1;top:0;bottom:0;left:calc(50% - 50vw);width:100vw;background:var(--bg)}
+header::after{content:'';position:absolute;z-index:-1;top:0;bottom:0;left:calc(50% - 50vw);width:100vw;pointer-events:none;opacity:calc(var(--pa,0) * .5);background:#f6f1e6 url(../img/speckle.png) 0 var(--py,0)/512px 512px}
 .me{font-weight:500;text-decoration:none}
 nav{display:flex;gap:20px;flex-wrap:wrap}nav a{text-decoration:none;padding:10px 0}
 img{display:block;max-width:100%;height:auto}
