@@ -34,19 +34,17 @@ const S=[
  {id:'light',t:'wavy lights',m:'2026 · risograph, 16.25 × 10.75 in · signed, 14 of 25',kind:'pic',img:'print-light',size:'lg',side:'r',inks:['yellow','scarlet','teal','black'],alt:'A long exposure of oncoming headlights in red, orange and white on a dark ground',
   p:['a long exposure of oncoming headlights in the southwest, 2015.']},
  {id:'vessel',t:'vessel, stoneware',m:'2026 · ceramics',kind:'pic',img:'tower-turned',size:'xl',side:'l',alt:'The vessel turned, its cream foot now at the top: clay left bare, then cobalt, then metal',
-  p:['slab built, then glazed in bands: metal on top, cobalt in the middle, the foot left bare.'],
-  make:[['tower','standing'],['tower-front','front'],['tower-close','the glaze, close']]},
+  p:['slab built, then glazed in bands: metal on top, cobalt in the middle, the foot left bare.','with it, glaze test blocks in black, cobalt, violet, green and grey.'],
+  make:[['tower','standing'],['tower-front','front'],['tower-close','the glaze, close'],['glaze-all','glaze tests'],['glaze-green','test: green over red'],['glaze-lead','tests: green, violet, black']]},
  {id:'cup',t:'coil cup',m:'2026 · ceramics',kind:'pic',img:'cup-side',size:'md',side:'r',alt:'A coil-built cup on a tall stem, with a small handle joining bowl to stem',
   p:['coils left showing, outside and in. the handle holds the bowl to its stem.'],
-  make:[['cup-top','from above'],['cup-back','from behind']]},
- {id:'glaze',t:'glaze tests',m:'2026 · ceramics',kind:'pic',img:'glaze-lead',size:'md',side:'l',alt:'Three glazed test blocks: speckled green over red, deep violet, and gloss black',
-  p:['test blocks in black, cobalt, violet, green and grey.'],make:[['glaze-all','all of them'],['glaze-pile','stacked'],['glaze-green','green over red'],['glaze-open','the open end'],['block','one block, unglazed side']],makeLabel:'more of the set'}
+  make:[['cup-top','from above'],['cup-back','from behind']]}
 ];
 // the rest of the index: works without a spread yet
 const MORE=[
  {id:'riso-app',t:'riso plate app',m:'software: splits a photo into one plate per ink, then ranks each print against its other versions',y:'2026',
   p:['a photo goes in and comes out as one plate per ink, ready for the riso. then it ranks each print against its other versions.'],soon:'screens to come'},
- {id:'faith-map',t:'faith land map',m:'map, in progress',y:'2026–',p:['a map, in progress.'],soon:'more to come'},
+ {id:'faith-map',t:'faith land map',m:'map, in progress',y:'2026–',p:['land held by nyc places of worship as it moves into private development: sales, air rights, leases, mortgages.'],soon:'the map to come'},
  {id:'manual',t:'75-year wealth redistribution manual',m:'document, 110 pages, credited to chatgpt',y:'2025',p:['a 110-page document, credited to chatgpt.'],soon:'pages to come'},
  {id:'cash',t:'covid-19 cash assistance',m:'robin hood',y:'2020–21',
   p:['federal relief left undocumented new yorkers out in 2020. i co-designed how more than $10 million in cash reached 5,000 of them.'],
@@ -57,4 +55,6 @@ const MORE=[
 ];
 
 // the index: the works above, then the jobs and projects without pictures
-const ix=[...S.map(s=>({id:s.id,s,t:s.t,m:s.m.split(' · ').slice(1).join(' · ')||s.m,y:s.m.split(' · ')[0],pic:s.pv||s.img||(s.imgs&&s.imgs[0]),line:s.line})),...MORE];
+const ix0=[...S.map(s=>({id:s.id,s,t:s.t,m:s.m.split(' · ').slice(1).join(' · ')||s.m,y:s.m.split(' · ')[0],pic:s.pv||s.img||(s.imgs&&s.imgs[0]),line:s.line})),...MORE.filter(r=>r.id!=='manual')];
+// the manual reads with the thesis, so it sits right after it
+const ix=ix0.flatMap(r=>r.id==='thesis'?[r,MORE.find(m=>m.id==='manual')]:[r]);
