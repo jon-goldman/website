@@ -17,10 +17,10 @@ jobs:
   update:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
       - name: build entries.json
         working-directory: system-log
         run: node update-log.mjs
@@ -29,7 +29,7 @@ jobs:
         run: |
           git config user.name "log-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add entries.json
+          git add entries.json sources.json
           if git diff --staged --quiet; then
             echo "no changes — nothing to commit"
             exit 0

@@ -6,7 +6,7 @@ jon goldman's site. plain html, css and js, no build step for the main page. it 
 - `work/<id>/`: a page for each row of the index. after editing `assets/data.js`, run `node tools/build.mjs` to rewrite them.
 - `cv.html`: the cv, printable.
 - `img/`: photos (jpg), ink plates (`img/layers/*.webp`, transparent), the film loop.
-- `system-log/`: the daily are.na and letterboxd log. `update-log.mjs` runs each morning (`.github/workflows/update-log.yml`) and the "lately" section reads `system-log/entries.json`.
+- `system-log/`: the daily are.na and letterboxd log. `update-log.mjs` runs each morning (`.github/workflows/update-log.yml`) and the "lately" section reads `system-log/entries.json`. `system-log/sources.json` keeps each source's last good rows, so if are.na or letterboxd is down that morning, its rows stay up.
 
 to look at it locally: `python3 -m http.server` in this folder, then open http://localhost:8000.
 
