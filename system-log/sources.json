@@ -1,6 +1,6 @@
 {
   "are.na": {
-    "ok": "2026-12-18T18:32:04.461Z",
+    "ok": "2026-12-19T15:39:09.093Z",
     "rows": [
       {
         "date": "2026-12-15",
@@ -389,77 +389,87 @@
     ]
   },
   "letterboxd": {
-    "ok": "2026-12-18T16:33:36.600Z",
+    "ok": "2026-12-19T15:39:09.093Z",
     "rows": [
       {
         "date": "2026-06-23",
         "action": "watched",
         "item": "My Neighbor Totoro",
         "source": "letterboxd",
-        "url": "https://letterboxd.com/jongoldman/film/my-neighbor-totoro/"
+        "url": "https://letterboxd.com/jongoldman/film/my-neighbor-totoro/",
+        "thumb": "https://a.ltrbxd.com/resized/film-poster/4/7/7/5/6/47756-my-neighbor-totoro-0-600-0-900-crop.jpg?v=749abe71ad"
       },
       {
         "date": "2026-06-26",
         "action": "watched",
         "item": "Female Trouble",
         "source": "letterboxd",
-        "url": "https://letterboxd.com/jongoldman/film/female-trouble/"
+        "url": "https://letterboxd.com/jongoldman/film/female-trouble/",
+        "thumb": "https://a.ltrbxd.com/resized/film-poster/4/3/2/1/6/43216-female-trouble-0-600-0-900-crop.jpg?v=740aefa477"
       },
       {
         "date": "2026-06-01",
         "action": "watched",
         "item": "How Not to Be Seen: A Fucking Didactic Educational .MOV File",
         "source": "letterboxd",
-        "url": "https://letterboxd.com/jongoldman/film/how-not-to-be-seen-a-fucking-didactic-educational-mov-file/"
+        "url": "https://letterboxd.com/jongoldman/film/how-not-to-be-seen-a-fucking-didactic-educational-mov-file/",
+        "thumb": "https://a.ltrbxd.com/resized/film-poster/2/2/5/7/3/0/225730-how-not-to-be-seen-a-fucking-didactic-educational-mov-fil-0-600-0-900-crop.jpg?v=240841d488"
       },
       {
         "date": "2026-05-29",
         "action": "watched",
         "item": "Pressure",
         "source": "letterboxd",
-        "url": "https://letterboxd.com/jongoldman/film/pressure-2026/"
+        "url": "https://letterboxd.com/jongoldman/film/pressure-2026/",
+        "thumb": "https://a.ltrbxd.com/resized/film-poster/1/1/9/8/9/7/2/1198972-pressure-2026-0-600-0-900-crop.jpg?v=38a01c694d"
       },
       {
         "date": "2026-05-27",
         "action": "watched",
         "item": "House",
         "source": "letterboxd",
-        "url": "https://letterboxd.com/jongoldman/film/house/"
+        "url": "https://letterboxd.com/jongoldman/film/house/",
+        "thumb": "https://a.ltrbxd.com/resized/sm/upload/7f/z3/ho/6j/6vblWscFAbIm9V5CwHC7IImgAq9-0-600-0-900-crop.jpg?v=b505ff45b0"
       },
       {
         "date": "2026-05-23",
         "action": "watched",
         "item": "The Sheep Detectives",
         "source": "letterboxd",
-        "url": "https://letterboxd.com/jongoldman/film/the-sheep-detectives/"
+        "url": "https://letterboxd.com/jongoldman/film/the-sheep-detectives/",
+        "thumb": "https://a.ltrbxd.com/resized/film-poster/1/1/8/3/1/3/5/1183135-the-sheep-detectives-0-600-0-900-crop.jpg?v=c7b622176e"
       },
       {
         "date": "2026-05-19",
         "action": "watched",
         "item": "Do Not Expect Too Much from the End of the World",
         "source": "letterboxd",
-        "url": "https://letterboxd.com/jongoldman/film/do-not-expect-too-much-from-the-end-of-the-world/"
+        "url": "https://letterboxd.com/jongoldman/film/do-not-expect-too-much-from-the-end-of-the-world/",
+        "thumb": "https://a.ltrbxd.com/resized/film-poster/8/4/2/1/0/7/842107-do-not-expect-too-much-from-the-end-of-the-world-0-600-0-900-crop.jpg?v=b3235d75c7"
       },
       {
         "date": "2026-05-18",
         "action": "watched",
         "item": "Kiss Me Deadly",
         "source": "letterboxd",
-        "url": "https://letterboxd.com/jongoldman/film/kiss-me-deadly/"
+        "url": "https://letterboxd.com/jongoldman/film/kiss-me-deadly/",
+        "thumb": "https://a.ltrbxd.com/resized/film-poster/4/0/6/3/0/40630-kiss-me-deadly-0-600-0-900-crop.jpg?v=d81289f7bf"
       },
       {
         "date": "2026-04-05",
         "action": "watched",
         "item": "Howl's Moving Castle",
         "source": "letterboxd",
-        "url": "https://letterboxd.com/jongoldman/film/howls-moving-castle/"
+        "url": "https://letterboxd.com/jongoldman/film/howls-moving-castle/",
+        "thumb": "https://a.ltrbxd.com/resized/film-poster/4/9/0/6/2/49062-howl-s-moving-castle-0-600-0-900-crop.jpg?v=fde81bda52"
       },
       {
         "date": "2026-02-28",
         "action": "watched",
         "item": "Charlie's Angels",
         "source": "letterboxd",
-        "url": "https://letterboxd.com/jongoldman/film/charlies-angels/"
+        "url": "https://letterboxd.com/jongoldman/film/charlies-angels/",
+        "thumb": "https://a.ltrbxd.com/resized/sm/upload/1m/yy/vt/1n/eBzf9d09Vgq2HSVC4fIZm1QNQd-0-600-0-900-crop.jpg?v=2ad9c80809"
       }
     ]
   }
