@@ -1,12 +1,16 @@
 // update-log.mjs — builds entries.json for the live system log.
 // Pulls recent are.na saves + Letterboxd watches, merges, sorts, trims.
-// No dependencies; Node 20+ (global fetch).
+// No dependencies; Node 24 (global fetch).
+//
+// Each source's last good rows live in sources.json. When a source fails
+// (an outage, a 504), its rows from the last good run are used instead, so
+// one source going down never wipes it from the log.
 
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 
 const ARENA_SLUG = "stuff-zcbcavantta";
 const LETTERBOXD_USER = "jongoldman";
-const MAX_ROWS = 10; // how deep the log runs — change here
+const MAX_ROWS = 48; // how deep the log runs — change here. the sheet shows three rows of up to 12, so this leaves spares
 
 // ── are.na ──────────────────────────────────────────────────────────
 export function parseArena(json) {
@@ -16,9 +20,11 @@ export function parseArena(json) {
     .map(b => ({
       date: String(b.connected_at).slice(0, 10),
       action: "saved",
-      item: clean(b.title || b.generated_title || b.class || "untitled"),
+      item: plainName(clean(b.title || b.generated_title || b.class || "untitled")),
       source: "are.na",
       url: "https://www.are.na/block/" + b.id,
+      // a small picture, for saves that have no real title
+      ...(b.image?.thumb?.url ? { thumb: b.image.thumb.url } : {}),
     }));
 }
 
@@ -43,6 +49,7 @@ export function parseLetterboxd(xml) {
       item: clean(film),
       source: "letterboxd",
       url: pick(raw, "link") || undefined,
+      thumb: poster(raw),
     });
   }
   return out;
@@ -55,7 +62,18 @@ async function fetchLetterboxd() {
   return parseLetterboxd(await res.text());
 }
 
+// the diary item's description starts with the film's poster
+export function poster(raw) {
+  const m = String(raw).match(/<img\s+src="(https:\/\/[^"]+)"/);
+  return m ? m[1] : undefined;
+}
+
 // ── helpers ─────────────────────────────────────────────────────────
+// raw upload names like 448174136_..._n.jpg or tumblr_xyz_1280.jpg read as "image"
+const FILE_NAME = /^([^\s]+|screen ?shot .+)\.(jpe?g|png|gif|webp|avif|heic|tiff?|bmp|svg)$/i;
+export function plainName(s) {
+  return FILE_NAME.test(s) ? "image" : s;
+}
 function pick(block, tag) {
   const m = block.match(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`));
   return m ? m[1].trim() : null;
@@ -74,17 +92,58 @@ function clean(s) {
 }
 
 // ── main ────────────────────────────────────────────────────────────
-async function main() {
-  const results = await Promise.allSettled([fetchArena(), fetchLetterboxd()]);
-  let entries = [];
-  for (const r of results) {
-    if (r.status === "fulfilled") entries = entries.concat(r.value);
-    else console.error("source failed:", r.reason?.message || r.reason);
+const SOURCES = [
+  { name: "are.na", fetch: fetchArena },
+  { name: "letterboxd", fetch: fetchLetterboxd },
+];
+
+async function readJson(file) {
+  try { return JSON.parse(await readFile(file, "utf8")); } catch { return null; }
+}
+
+// Fresh rows for a source if it answered with something; otherwise its last
+// good rows from the cache; otherwise whatever of it the current log still shows.
+export function pickRows(name, result, cache, current) {
+  if (result.status === "fulfilled" && result.value.length) {
+    return { rows: result.value.slice(0, MAX_ROWS), fresh: true };
   }
+  const cached = cache?.[name]?.rows;
+  if (Array.isArray(cached) && cached.length) return { rows: cached, fresh: false };
+  const shown = (current?.entries ?? []).filter(e => e.source === name);
+  return { rows: shown, fresh: false };
+}
+
+async function main() {
+  const cache = (await readJson("sources.json")) ?? {};
+  const current = await readJson("entries.json");
+  const results = await Promise.allSettled(SOURCES.map(s => s.fetch()));
+
+  let entries = [];
+  const nextCache = {};
+  let failed = 0;
+  SOURCES.forEach(({ name }, i) => {
+    const r = results[i];
+    const { rows, fresh } = pickRows(name, r, cache, current);
+    if (!fresh) {
+      failed++;
+      const why = r.status === "rejected" ? (r.reason?.message || r.reason) : "no rows";
+      // shows up as a warning on the Action run
+      console.log(`::warning::${name} failed (${why}); kept its last good ${rows.length} rows`);
+    }
+    nextCache[name] = fresh ? { ok: new Date().toISOString(), rows } : cache[name] ?? { ok: null, rows };
+    entries = entries.concat(rows);
+  });
+
+  if (failed === SOURCES.length && !entries.length) {
+    console.log("::warning::every source failed and nothing is cached; left entries.json alone");
+    return;
+  }
+
   entries.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
   entries = entries.slice(0, MAX_ROWS);
   const payload = { updated: new Date().toISOString(), entries };
   await writeFile("entries.json", JSON.stringify(payload, null, 2) + "\n");
+  await writeFile("sources.json", JSON.stringify(nextCache, null, 2) + "\n");
   console.log(`wrote ${entries.length} rows`);
 }
 

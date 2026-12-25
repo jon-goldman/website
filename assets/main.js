@@ -1,18 +1,29 @@
 // the main page: spreads, how each was made, the book, lately, the index
 {
-const cap=s=>`<div class="cap"><h3>${esc(s.t)}</h3><div class="m">${esc(s.m)}</div>${s.inks?`<div class="inks m">${s.inks.map(n=>`<span>${dot(n)}${esc(n)}</span>`).join('')}</div>`:''}${s.p.map(x=>`<p>${x}</p>`).join('')}${s.soon?`<p class="soon">${esc(s.soon)}</p>`:''}${s.pages?`<div class="bkbar m" role="group" aria-label="turn the pages"><button type="button" data-d="-1" disabled>back</button><span class="bkn" aria-live="polite">cover</span><button type="button" data-d="1">open</button></div>`:''}<div class="acts">${s.make?`<button class="open" type="button" aria-expanded="false" data-make="${s.id}">${s.makeLabel||'more views'}</button>`:''}<a href="work/${s.id}/">full page</a>${s.link?`<a href="${s.link[0]}">${esc(s.link[1])}</a>`:''}</div></div>`;
-const body=s=>{
- if(s.side==='c'&&s.kind==='pic')return `<figure class="fig"><div class="pic"><div class="stage"><img class="base" src="${I(s.img)}" alt="${esc(s.alt)}" loading="lazy"></div></div>${cap(s)}</figure>`;
- if(s.kind==='book')return `<div class="pic"><div class="bk shut" tabindex="0" role="group" aria-roledescription="book" aria-label="${esc(s.t)}, cover"><img class="bkcov" src="${I(s.img)}" alt="${esc(s.alt)}"><div class="bkb"><div class="pg pl"><img alt=""></div><div class="pg pr"><img alt=""></div><div class="leaf" aria-hidden="true"><div class="fc f"><img alt=""></div><div class="fc b"><img alt=""></div></div></div></div></div>`+cap(s);
- if(s.kind==='words')return `<div class="words"><q>${s.line}</q><span class="m">${esc(s.sub)}</span></div>`+cap(s);
- if(s.kind==='tri')return `<div class="pic" style="grid-column:1/-1;display:block"><div class="tri">${s.imgs.map((n,i)=>`<div class="stage"><img class="base" src="${I(n)}" alt="${esc(s.alts[i])}" loading="lazy"></div>`).join('')}</div></div>`+cap({...s}).replace('class="cap"','class="cap" style="grid-column:1/span 5"');
- return `<div class="pic"><div class="stage"><img class="base" src="${I(s.img)}" alt="${esc(s.alt)}" loading="lazy">${s.loop?`<video class="mov" ${s.scrub?'data-scrub data-src':'src'}="img/${s.loop}.mp4" muted ${s.scrub?'':'loop '}playsinline preload="none" aria-hidden="true"></video>`:''}</div></div>`+cap(s);
+const no=id=>{const n=ix.findIndex(r=>r.id===id);return n<0?'':String(n+1).padStart(2,'0')};
+// each work is a plate in a catalogue: its number, the work on a grey mat, then a label in three columns
+// (title and facts | inks and what you can do | what it is)
+const cap=s=>`<div class="cap"><div class="ca"><h3>${esc(s.t)}</h3><div class="m">${esc(s.m)}</div></div><div class="cb">${s.inks?`<div class="inks m">${s.inks.map(n=>`<span>${dot(n)}${esc(n)}</span>`).join('')}</div>`:''}${s.pages?`<div class="bkbar m" role="group" aria-label="turn the pages"><button type="button" data-d="-1" disabled>back</button><span class="bkn" aria-live="polite">cover</span><button type="button" data-d="1">open</button></div>`:''}<div class="acts">${s.make?`<button class="open" type="button" aria-expanded="false" data-make="${s.id}">${s.makeLabel||'more views'}</button>`:''}<a href="work/${s.id}/">full page</a>${s.link?`<a href="${s.link[0]}">${esc(s.link[1])}</a>`:''}</div></div><div class="cc">${s.p.map(x=>`<p>${x}</p>`).join('')}</div></div>`;
+const art=s=>{
+ if(s.kind==='book')return `<div class="pic"><div class="bk shut" tabindex="0" role="group" aria-roledescription="book" aria-label="${esc(s.t)}, cover"><img class="bkcov" src="${I(s.img)}" alt="${esc(s.alt)}"><div class="bkb"><div class="pg pl"><img alt=""></div><div class="pg pr"><img alt=""></div><div class="leaf" aria-hidden="true"><div class="fc f"><img alt=""></div><div class="fc b"><img alt=""></div></div></div></div></div>`;
+ if(s.kind==='words')return `<div class="pic words"><q>${s.line}</q><span class="m">${esc(s.sub)}</span></div>`;
+ if(s.kind==='tri')return `<div class="pic"><div class="tri">${s.imgs.map((n,i)=>`<div class="stage"><img class="base" src="${I(n)}" alt="${esc(s.alts[i])}" loading="lazy"></div>`).join('')}</div></div>`;
+ return `<div class="pic"><div class="stage"><img class="base" src="${I(s.img)}" alt="${esc(s.alt)}" loading="lazy">${s.loop&&!s.loopOnCover?`<video class="mov" ${s.scrub?'data-scrub data-src':'src'}="img/${s.loop}.mp4" muted ${s.scrub?'':'loop '}playsinline preload="none" aria-hidden="true"></video>`:''}</div></div>`;
 };
-document.getElementById('work').innerHTML=S.map(s=>`<section class="spread fade ${s.kind==='pic'||s.kind==='book'?s.side+' '+s.size:''}${s.paper?' spk':''}" id="${s.id}" aria-label="${esc(s.t)}"${s.h?` style="--mh:calc(min(84svh,1040px) * ${(s.h/TALL).toFixed(3)})"`:''}>${body(s)}</section>`).join('');
+// how big the work sits on its mat. prints keep their true size against each other (green water, the tallest, is the biggest)
+const K={xl:.84,lg:.74,md:.62,sm:.5,wd7:.62,bk9:.8};
+const k=s=>s.h?s.h/TALL*.84:s.kind==='tri'?.66:K[s.size]||.74;
+const obj=s=>/ceramics/.test(s.m),riso=s=>/risograph/.test(s.m);
+document.getElementById('work').innerHTML=S.map(s=>`<section class="plate fade k-${s.kind}${obj(s)?' obj':''}${s.paper||riso(s)?' spk':''}" id="${s.id}" aria-label="${esc(s.t)}" style="--k:${k(s).toFixed(3)}"><div class="pno" aria-hidden="true">${no(s.id)}</div><div class="mat">${art(s)}</div>${cap(s)}</section>`).join('');
+// the contents on the title page: every plate, by number
+{const t=document.getElementById('toc');if(t)t.innerHTML=ix.map((r,i)=>`<li${r.s?'':' class="np"'}><a href="${r.s?'#'+r.id:'work/'+r.id+'/'}"><span class="m">${r.s?'pl.':'no.'} ${String(i+1).padStart(2,'0')}</span><span>${esc(r.t)}</span><span class="m">${esc(r.y)}</span></a></li>`).join('')}
+// robin hood comes right after the thesis, which names it
+{const b=document.querySelector('.before'),t=document.getElementById('thesis');if(b&&t)t.after(b)}
+// the cover film holds still for anyone who asked for less motion
+{const v=document.querySelector('.cover video');if(v&&matchMedia('(prefers-reduced-motion: reduce)').matches){v.removeAttribute('autoplay');v.pause()}}
 // captions line up with the ink, not with the white paper margin the scan keeps
-const lineUp=()=>S.filter(s=>s.ins).forEach(s=>{const sec=document.getElementById(s.id),c=sec.querySelector('.cap'),im=sec.querySelector('.base');
- if(!im||!im.offsetHeight)return;const b=s.ins[2]/100*im.offsetHeight,l=s.ins[3]/100*im.offsetWidth;
- if(s.side==='c'){c.style.paddingLeft=l+'px';c.style.marginTop=Math.max(8,30-b)+'px'}else if(s.kind==='tri')c.style.marginTop=(-b)+'px';else c.style.paddingBottom=b+'px'});
+// (the label sits under the mat now, so nothing needs lining up with the ink)
+const lineUp=()=>{};
 document.querySelectorAll('.base').forEach(im=>im.complete?0:im.addEventListener('load',lineUp,{once:true}));
 addEventListener('resize',lineUp);lineUp();
 // how it was made. prints come apart ink by ink, each pass its own see-through sheet above the paper,
@@ -123,27 +134,55 @@ document.querySelectorAll('.mov:not([data-scrub])').forEach(v=>{if(still||!('Int
 const fades=document.querySelectorAll('.fade');
 if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{rootMargin:'0px 0px -8% 0px'});fades.forEach(f=>io.observe(f))}else fades.forEach(f=>f.classList.add('in'));
 // lately: things made, plus the log that system-log/update-log.mjs rebuilds each morning
-const MADE=[['2026-12-07','made','vessel, stoneware','vessel','tower'],['2026-12-07','showed','thesis review','thesis',''],['2026-11-17','made','coil cup','cup','cup-side'],['2026-10-16','made','glaze tests','glaze','glaze-all']];
+const MADE=[['2026-12-07','made','vessel, stoneware','vessel','tower'],['2026-12-07','showed','thesis review','thesis','','blueprints of tolerable suffering'],['2026-11-17','made','coil cup','cup','cup-side'],['2026-10-16','made','glaze tests','vessel','glaze-all']];
 const SNAP={updated:'2026-12-10',entries:[['2026-11-27','saved','an untitled image','https://www.are.na/block/2419994'],['2026-11-24','saved','compiling edge effects','https://www.are.na/block/24160052'],['2026-11-24','saved','critical publishing, critical media lab','https://www.are.na/block/29054414'],['2026-11-24','saved','whole earth index','https://www.are.na/block/24155220'],['2026-11-24','saved','metahaven','https://www.are.na/block/583768'],['2026-11-24','saved','silk screen concert poster, pedro “monky” rojas mesa','https://www.are.na/block/46424922'],['2026-11-24','saved','the black experience in design (2022)','https://www.are.na/block/26006655']]};
 const MON=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
 const fmt=d=>{const[,m,dd]=d.split('-');return MON[+m-1]+' '+(+dd)};
+// the sheet is three full rows on a computer (four on a phone): 10 across, 12 on a wide screen, 8 on a small one, 3 on a phone.
+// the oldest saves drop first; things i made always stay. with too few to fill, it still ends on a whole row
+const fillRows=()=>{const ol=document.getElementById('log'),li=[...ol.children];li.forEach(x=>x.hidden=false);ol.style.gridTemplateColumns='';
+ const c=getComputedStyle(ol).gridTemplateColumns.split(' ').length,rows=matchMedia('(max-width: 820px)').matches?4:3;
+ const keep=li.length>=c*rows?c*rows:li.length>c?li.length-li.length%c:li.length;let drop=li.length-keep;
+ for(let i=li.length-1;i>=0&&drop>0;i--)if(!li[i].classList.contains('mine')){li[i].hidden=true;drop--}};
+addEventListener('resize',()=>fillRows());
 const drawLog=log=>{
-const rows=[...MADE.map(([d,a,t,id,i])=>({d,k:1,a,t,h:'#'+id,i})),...log.entries.map(e=>({d:e[0],k:0,a:e[1],t:e[2],h:e[3],th:e[4],src:e.s}))].sort((x,y)=>y.d.localeCompare(x.d)||y.k-x.k);
-let nb=0;document.getElementById('log').innerHTML=rows.map(r=>{const ext=/^https?:/.test(r.h),tgt=ext?' target="_blank" rel="noopener"':'';
-  const tile=r.i?`<span class="tile"><img src="${I(r.i)}" alt="" loading="lazy"></span>`:`<span class="tile t">${esc(r.t)}</span>`;
-  return `<li${r.i&&nb++<2?' class="big"':''}><a href="${esc(r.h)}"${tgt}>${tile}<span class="m">${fmt(r.d)} · ${esc(r.a)}${ext?' · '+esc(r.src||'are.na'):''}</span>${r.i?`<span class="nm">${esc(r.t)}</span>`:''}</a></li>`}).join('');
+const rows=[...MADE.map(([d,a,t,id,i,w])=>({d,k:1,a,t,h:'#'+id,i,w})),...log.entries.map(e=>({d:e[0],k:0,a:e[1],t:e[2],h:e[3],th:e[4],src:e.s}))].sort((x,y)=>y.d.localeCompare(x.d)||y.k-x.k);
+document.getElementById('log').innerHTML=rows.map(r=>{const ext=/^https?:/.test(r.h),tgt=ext?' target="_blank" rel="noopener"':'';
+  const bare=/^(image|untitled|an untitled image|…|\.\.\.)$/.test(r.t),pic=r.i?I(r.i):r.th;
+  // every save shows its picture when are.na has one; only a save with no picture is set as words, on a pale ground
+  const tile=pic?`<span class="tile"><img src="${esc(pic)}" alt="${bare?'a saved image':''}" loading="lazy"></span>`:`<span class="tile t">${esc(r.w||r.t)}</span>`;
+  return `<li${r.k?' class="mine"':''}><a href="${esc(r.h)}"${tgt}>${tile}<span class="m">${fmt(r.d)} · ${ext?esc(r.src||'are.na'):esc(r.a)}</span>${(pic&&!bare)||r.w?`<span class="nm">${esc(r.t)}</span>`:''}</a></li>`}).join('');
+fillRows();
 document.getElementById('syn').textContent='what i make, and what i save to are.na and watch on letterboxd, newest first. it syncs each morning, last on '+fmt(log.updated)+'.';
 };
 drawLog(SNAP);
 fetch('system-log/entries.json').then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.entries)return;
- drawLog({updated:j.updated.slice(0,10),entries:j.entries.map(e=>[e.date,e.action,String(e.item).toLowerCase(),e.url,null,e.source]).map(([d,a,t,u,th,s])=>Object.assign([d,a,t,u,th],{s}))})}).catch(()=>{});
+ drawLog({updated:j.updated.slice(0,10),entries:j.entries.map(e=>[e.date,e.action,String(e.item).toLowerCase(),e.url,e.thumb||null,e.source]).map(([d,a,t,u,th,s])=>Object.assign([d,a,t,u,th],{s}))})}).catch(()=>{});
 // index
 const rowsEl=document.getElementById('rows'),pv=document.getElementById('pv');
 rowsEl.innerHTML=ix.map((r,i)=>{const inner=`<span class="m">${String(i+1).padStart(2,'0')}</span><span><span class="tt">${esc(r.t)}</span><span class="k">${esc(r.m)}</span></span><span class="m">${esc(r.y)}</span>`;
   return `<li><a class="row" href="work/${r.id}/" data-n="${i}">${inner}</a></li>`}).join('');
 const peek=n=>{const r=ix[n];if(!r||!(r.pic||r.line)){pv.classList.remove('on');return}
   pv.innerHTML=r.pic?`<img src="${I(r.pic)}" alt="">`:`<q>${r.line}</q>`;pv.offsetWidth;pv.classList.add('on')};
+// running head: on a computer the bar names the work you are on, like the running head of a printed book
+{const rh=document.getElementById('rh'),secs=[...document.querySelectorAll('#work>section,main~section.end')];let q=0;
+ const name=sec=>{const n=ix.findIndex(r=>r.id===sec.id);return n>=0?String(n+1).padStart(2,'0')+' · '+ix[n].t:(sec.querySelector('h2')||{}).textContent||''};
+ const run=()=>{q=0;const y=innerHeight*.45;let cur=null;for(const s of secs){const r=s.getBoundingClientRect();if(r.top<=y&&r.bottom>y){cur=s;break}}
+  const t=cur?name(cur):'';if(rh.textContent!==t){rh.classList.remove('on');rh.textContent=t;if(t){rh.offsetWidth;rh.classList.add('on')}}};
+ addEventListener('scroll',()=>{if(!q)q=requestAnimationFrame(run)},{passive:true});run()}
 rowsEl.addEventListener('mouseover',e=>{const x=e.target.closest('[data-n]');if(x)peek(+x.dataset.n)});
 rowsEl.addEventListener('focusin',e=>{const x=e.target.closest('[data-n]');if(x)peek(+x.dataset.n)});
-rowsEl.addEventListener('mouseleave',()=>pv.classList.remove('on'));
+// it opens on the first work and keeps the last one you pointed at, so the column is never empty
+peek(0);
 }
+// the sticky bar shows the paper under it: how strongly the speckletone sheet shows at the bar, and where its texture sits
+{const hd=document.querySelector('header'),sh=[...document.querySelectorAll('.spk')];let q=0;
+ const at=(y,F)=>{for(const s of sh){const r=s.getBoundingClientRect();if(y<r.top||y>r.bottom)continue;
+   const inTop=!(s.previousElementSibling&&s.previousElementSibling.classList.contains('spk')),inBot=!(s.nextElementSibling&&s.nextElementSibling.classList.contains('spk'));
+   return [Math.max(0,Math.min(inTop?(y-r.top)/F:1,inBot?(r.bottom-y)/F:1,1)),r.top]}return [0,null]};
+ // the sheet in the bar fades exactly as the sheet below it does, top edge to bottom edge, so there is never a line where it meets the page
+ const paint=()=>{q=0;const h=hd.offsetHeight,F=innerWidth<=820?80:Math.min(160,Math.max(96,innerHeight*.14));
+  const [a0,t0]=at(0,F),[a1,t1]=at(h,F),py=t0??t1??0;
+  hd.style.setProperty('--pa0',a0.toFixed(3));hd.style.setProperty('--pa1',a1.toFixed(3));hd.style.setProperty('--py',py.toFixed(1)+'px')};
+ addEventListener('scroll',()=>{if(!q)q=requestAnimationFrame(paint)},{passive:true});addEventListener('resize',paint);paint()}
+
