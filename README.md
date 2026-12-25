@@ -4,7 +4,7 @@ jon goldman's site. plain html, css and js, no build step for the main page. it 
 
 - `index.html`: the main page. the works come from `assets/data.js`, drawn by `assets/main.js`.
 - `work/<id>/`: a page for each row of the index. after editing `assets/data.js`, run `node tools/build.mjs` to rewrite them.
-- `cv.html`: the cv, printable.
+- `cv.html`: the cv, one page. `cv.pdf` is the same sheet printed from chrome (letter, no headers or footers).
 - `img/og/`: the link preview cards, the picture a text, email or post shows for a link to the site. each is a plate: number, title, year and medium on the left, the work flush right, prints on speckletone. `node tools/og.mjs` draws them all (or `node tools/og.mjs matador` for one) with google chrome; `tools/og.html` lays them out. plate numbers come from the order in `assets/data.js`, so after adding or moving a work run `node tools/build.mjs`, then `node tools/og.mjs`.
 - `img/`: photos (jpg), ink plates (`img/layers/*.webp`, transparent), the film loop.
 - `system-log/`: the daily are.na and letterboxd log. `update-log.mjs` runs each morning (`.github/workflows/update-log.yml`) and the "lately" section reads `system-log/entries.json`. `system-log/sources.json` keeps each source's last good rows, so if are.na or letterboxd is down that morning, its rows stay up.
