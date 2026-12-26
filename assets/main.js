@@ -3,9 +3,9 @@
 const no=id=>{const n=ix.findIndex(r=>r.id===id);return n<0?'':String(n+1).padStart(2,'0')};
 // each work is a plate in a catalogue: its number, the work on a grey mat, then a label in three columns
 // (title and facts | inks and what you can do | what it is)
-const cap=s=>`<div class="cap"><div class="ca"><h3>${esc(s.t)}</h3><div class="m">${esc(s.m)}</div></div><div class="cb">${s.inks?`<div class="inks m">${s.inks.map(n=>`<span>${dot(n)}${esc(n)}</span>`).join('')}</div>`:''}${s.pages?`<div class="bkbar m" role="group" aria-label="turn the pages"><button type="button" data-d="-1" disabled>back</button><span class="bkn" aria-live="polite">cover</span><button type="button" data-d="1">open</button></div>`:''}<div class="acts">${s.make?`<button class="open" type="button" aria-expanded="false" data-make="${s.id}">${s.makeLabel||'more views'}</button>`:''}<a href="work/${s.id}/">full page</a>${s.link?`<a href="${s.link[0]}">${esc(s.link[1])}</a>`:''}</div></div><div class="cc">${s.p.map(x=>`<p>${x}</p>`).join('')}</div></div>`;
+const cap=s=>`<div class="cap"><div class="ca"><h3>${esc(s.t)}</h3><div class="m">${esc(s.m)}</div></div><div class="cb">${s.inks?`<div class="inks m">${s.inks.map(n=>`<span>${dot(n)}${esc(n)}</span>`).join('')}</div>`:''}<div class="acts">${s.make?`<button class="open" type="button" aria-expanded="false" data-make="${s.id}">${s.makeLabel||'more views'}</button>`:''}<a href="work/${s.id}/">full page</a>${s.link?`<a href="${s.link[0]}">${esc(s.link[1])}</a>`:''}</div>${s.pages?`<div class="bkbar m" role="group" aria-label="turn the pages"><button type="button" data-d="-1">back</button><span class="bkn"></span><button type="button" data-d="1">turn</button><span class="cp" aria-live="polite"></span></div>`:''}</div><div class="cc">${s.p.map(x=>`<p>${x}</p>`).join('')}</div></div>`;
 const art=s=>{
- if(s.kind==='book')return `<div class="pic"><div class="bk shut" tabindex="0" role="group" aria-roledescription="book" aria-label="${esc(s.t)}, cover"><img class="bkcov" src="${I(s.img)}" alt="${esc(s.alt)}"><div class="bkb"><div class="pg pl"><img alt=""></div><div class="pg pr"><img alt=""></div><div class="leaf" aria-hidden="true"><div class="fc f"><img alt=""></div><div class="fc b"><img alt=""></div></div></div></div></div>`;
+ if(s.kind==='book'){const f=[['cover','the cover'],...s.pages];return `<div class="pic"><div class="bk" role="group" aria-roledescription="book"><img class="bkcov" alt="${esc(s.alt)}"><div class="bkb"><div class="pg pl"><img alt="" loading="lazy"></div><div class="pg pr"><img alt="" loading="lazy"></div><div class="leaf" aria-hidden="true"><div class="fc f"><img alt=""></div><div class="fc b"><img alt=""></div></div></div></div><ol class="bks" aria-label="every spread">${f.map(([n,c],i)=>`<li><button type="button" data-n="${i}" tabindex="-1" aria-label="${esc((i?i+', ':'')+c)}" title="${esc(c)}"><img src="${I('book-s-'+n)}" alt="" width="480" height="312" loading="lazy"></button></li>`).join('')}</ol></div>`}
  if(s.kind==='words')return `<div class="pic words"><q>${s.line}</q><span class="m">${esc(s.sub)}</span></div>`;
  if(s.kind==='tri')return `<div class="pic"><div class="tri">${s.imgs.map((n,i)=>`<div class="stage"><img class="base" src="${I(n)}" alt="${esc(s.alts[i])}" loading="lazy"></div>`).join('')}</div></div>`;
  return `<div class="pic"><div class="stage"><img class="base" src="${I(s.img)}" alt="${esc(s.alt)}" loading="lazy">${s.loop&&!s.loopOnCover?`<video class="mov" ${s.scrub?'data-scrub data-src':'src'}="img/${s.loop}.mp4" muted ${s.scrub?'':'loop '}playsinline preload="none" aria-hidden="true"></video>`:''}</div></div>`;
@@ -86,36 +86,50 @@ document.getElementById('work').addEventListener('click',e=>{
   const n=(cur+(ev.key==='ArrowRight'?1:-1)+steps.length)%steps.length;bar.children[n].focus()});
  if(!print)pick(steps.length>1?1:0);
 });
-// the book turns one leaf at a time: the cover, the opening note, then each spread
+// the book lies open with every spread on a contact sheet under it. a spread turns one leaf at a time, or jumps to the one you pick.
+// it rests on s.open; the first cell is the cover
 document.querySelectorAll('.bk').forEach(bk=>{
- const sec=bk.closest('section'),s=S.find(x=>x.id===sec.id),bar=sec.querySelector('.bkbar'),[prev,next]=bar.querySelectorAll('button'),num=bar.querySelector('.bkn');
- const pl=bk.querySelector('.pl'),pr=bk.querySelector('.pr'),leaf=bk.querySelector('.leaf'),ff=leaf.querySelector('.f'),fb=leaf.querySelector('.b');
- const P=n=>({src:I('book-'+n),h:'p'});
- const st=[{L:null,R:null},{L:{src:I('book-paper'),h:'p'},R:P(s.pages[0][0]),c:s.pages[0][1]},...s.pages.slice(1).map(([n,c])=>({L:{src:I('book-'+n),h:'l'},R:{src:I('book-'+n),h:'r'},c}))];
- const last=st.length-1;let cur=0,busy=false,pend=0;
- const put=(el,f)=>{const im=el.querySelector('img');el.classList.toggle('on',!!f);el.classList.toggle('cov',!!(f&&f.cov));
-  if(f&&f.src){if(im.getAttribute('src')!==f.src)im.src=f.src;im.dataset.h=f.h;im.alt=f.alt||''}else{im.removeAttribute('src');im.alt=''}};
- const load=f=>new Promise(r=>{if(!f||!f.src)return r();const i=new Image();i.onload=i.onerror=()=>r();i.src=f.src;if(i.complete)r()});
- const ready=b=>Promise.race([Promise.all([load(b.L),load(b.R)]),new Promise(r=>setTimeout(r,700))]);
- // thickness: the page block shows as stacked edges, more on the left as you read; the cover board edge in ochre
- const T=9,KR=['#c9b08c','#dcc8a8'];
- const edge=(n,dir,board)=>{const a=[];for(let i=1;i<=n;i++)a.push(`${(dir*i*.55).toFixed(2)}px ${(i*.6).toFixed(2)}px 0 ${i===n&&board?board:KR[i%2]}`);a.push(`${dir*n*.3}px ${n*.6+14}px 22px -14px rgba(40,28,14,.42)`);return a.join(',')};
- const thick=()=>{const l=cur===0?0:Math.round(T*cur/last),r=cur===0?T:T-l;
-  pl.style.boxShadow=cur===0?'':edge(Math.max(1,l),-1,'#a88a66');pr.style.boxShadow=cur===0?'':edge(Math.max(1,r),1,'#a88a66');bk.classList.toggle('shut',cur===0)};
- const label=()=>{prev.disabled=cur===0;thick();next.textContent=cur===0?'open':cur===last?'close':'turn';
-  num.textContent=cur===0?'cover':cur+' / '+last+' · '+st[cur].c;bk.setAttribute('aria-label',s.t+', '+(cur===0?'cover':'page '+cur+' of '+last+': '+st[cur].c))};
- const done=()=>{busy=false;if(pend){const d=pend;pend=0;step(d)}};
- const go=n=>{if(n===cur||n<0||n>last)return;const a=st[cur],b=st[n],fwd=n>cur;busy=true;cur=n;label();
-  ready(b).then(()=>{
-   if(still||a===st[0]||b===st[0]){if(b!==st[0]){put(pl,b.L);put(pr,b.R)}setTimeout(done,still?0:360);return}
+ const sec=bk.closest('section'),s=S.find(x=>x.id===sec.id),bar=sec.querySelector('.bkbar'),[prev,next]=bar.querySelectorAll('button'),num=bar.querySelector('.bkn'),cp=bar.querySelector('.cp');
+ const cov=bk.querySelector('.bkcov'),pl=bk.querySelector('.pl'),pr=bk.querySelector('.pr'),leaf=bk.querySelector('.leaf'),ff=leaf.querySelector('.f'),fb=leaf.querySelector('.b'),sheet=sec.querySelector('.bks'),cells=[...sheet.querySelectorAll('button')];
+ // each state is a left and a right page. a spread is one picture, and each page shows its half of it (h: l, r, or p for a page of its own)
+ const half=(n,h)=>({src:I('book-'+n),h,s:h==='p'?'':I('book-s-'+n)});
+ const st=[{},{L:half('paper','p'),R:half(s.pages[0][0],'p'),c:s.pages[0][1]},...s.pages.slice(1).map(([n,c])=>({L:half(n,'l'),R:half(n,'r'),c}))];
+ const last=st.length-1;let cur=Math.max(1,s.pages.findIndex(p=>p[0]===s.open)+1),busy=false,want=null;
+ // the small picture sits behind the big one until it has loaded
+ const put=(el,f)=>{const im=el.querySelector('img');if(im.getAttribute('src')!==f.src){im.style.backgroundImage=f.s?`url(${f.s})`:'';im.src=f.src}im.dataset.h=f.h};
+ const load=src=>new Promise(r=>{const i=new Image();i.onload=i.onerror=()=>r();i.src=src});
+ const get=n=>n?Promise.all([load(st[n].L.src),load(st[n].R.src)]):load(I(s.img));
+ // the count, the caption and the sheet always name where you are going, so fast clicks show at once
+ const at=()=>want??cur;
+ const label=()=>{const n=at(),off=n===0;num.textContent=n?n+' / '+last:'cover';cp.textContent=n?st[n].c:'';prev.setAttribute('aria-disabled',off);next.textContent=off?'open':n===last?'close':'turn';
+  cells.forEach((b,i)=>{b.tabIndex=i===n?0:-1;if(i===n)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});
+  bk.setAttribute('aria-label',s.t+', '+(n?'spread '+n+' of '+last+': '+st[n].c:'the cover'))};
+ const done=()=>{busy=false;if(cur<last)get(cur+1);if(want!==null){const n=want;want=null;go(n)}};
+ let opened=0;
+ function go(n){if(busy){want=n;label();return}if(n===cur){label();return}const a=st[cur],b=st[n],fwd=n>cur;busy=true;if(!cur)opened=performance.now();cur=n;label();
+  if(!n&&!cov.getAttribute('src'))cov.src=I(s.img);
+  Promise.race([get(n),new Promise(r=>setTimeout(r,700))]).then(()=>{
+   if(still||!a.L||!b.L){if(b.L){put(pl,b.L);put(pr,b.R)}bk.classList.toggle('shut',!n);setTimeout(done,still?0:360);return}
    if(fwd){put(pr,b.R);put(ff,a.R);put(fb,b.L);leaf.className='leaf go'}else{put(pl,b.L);put(ff,a.L);put(fb,b.R);leaf.className='leaf go back'}
    leaf.offsetWidth;leaf.classList.add('turn');
-   setTimeout(()=>{if(fwd)put(pl,b.L);else put(pr,b.R);leaf.className='leaf';const c=st[n+1];c&&load(c.R);done()},760)})};
- function step(d){if(busy){pend=d;return}go(cur===last&&d>0?0:cur+d)}
+   setTimeout(()=>{if(fwd)put(pl,b.L);else put(pr,b.R);leaf.className='leaf';done()},820)})}
+ // past the last spread the book shuts, but only on a fresh press: fast clicks and a held key stop at the end
+ const step=(d,fresh=true)=>{const n=at()+d;if(n<0)return;if(n<=last)go(n);else if(fresh&&!busy)go(0)};
  bar.addEventListener('click',e=>{const x=e.target.closest('button');if(x)step(+x.dataset.d)});
- bk.addEventListener('click',e=>{const q=bk.getBoundingClientRect();step(cur>0&&e.clientX<q.left+q.width/2?-1:1)});
- bk.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '){e.preventDefault();step(1)}else if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}});
- label();
+ // click a page to turn it, or swipe. a double click on the cover only opens it
+ let x0=null,swiped=false;
+ bk.addEventListener('pointerdown',e=>{x0=e.pointerType==='mouse'?null:e.clientX;swiped=false});
+ bk.addEventListener('pointercancel',()=>{x0=null});
+ bk.addEventListener('pointerup',e=>{if(x0===null)return;const d=e.clientX-x0;x0=null;if(Math.abs(d)>40){swiped=true;step(d<0?1:-1)}});
+ bk.addEventListener('click',e=>{if(swiped){swiped=false;return}if(performance.now()-opened<450)return;const q=bk.getBoundingClientRect();
+  step(at()>0&&e.clientX<q.left+q.width/2?-1:1);cells[at()].focus({preventScroll:true})});
+ // the sheet is one tab stop. left and right turn the pages from anywhere on the plate; up and down change rows on the sheet
+ sheet.addEventListener('click',e=>{const x=e.target.closest('button');if(x)go(+x.dataset.n)});
+ sec.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;const on=sheet.contains(e.target),d={ArrowRight:1,ArrowLeft:-1}[e.key],r=on&&{ArrowDown:7,ArrowUp:-7}[e.key];if(!d&&!r)return;e.preventDefault();
+  if(d)step(d,!e.repeat);else if(at()+r>=0&&at()+r<=last)go(at()+r);if(on)cells[at()].focus({preventScroll:true})});
+ cells.forEach((b,i)=>b.addEventListener('pointerenter',()=>get(i)));
+ sec.addEventListener('pointerenter',()=>get(Math.min(last,cur+1)),{once:true});
+ put(pl,st[cur].L);put(pr,st[cur].R);label();
 });
 // the film loops on its own, a touch faster than it was shot
 const RATE=1.2;

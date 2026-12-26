@@ -76,41 +76,41 @@ img{display:block;max-width:100%;height:auto}
 .steps button[aria-pressed="true"]{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:6px}
 .inks{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 12px}.inks span{display:inline-flex;align-items:center}
-/* the book: the real cover, then the pages, turned one leaf at a time */
-.bk9{--span:9;--mh:min(76svh,940px)}.r.bk9 .cap{grid-column:1/span 3}
-.bk{position:relative;width:min(100%,calc(var(--mh) * 1.5385));aspect-ratio:1600/1040;perspective:2800px;cursor:pointer;-webkit-tap-highlight-color:transparent;line-height:0}
-/* no box round the book when it is turned with the arrow keys: the page count goes from grey to black instead */
-.bk:focus,.bk:focus-visible{outline:none}.plate:has(.bk:focus-visible) .bkn{color:#000}
+/* the book: it lies flat, open, and turns one leaf at a time inside its own edges */
+.bk{position:relative;width:var(--bw);aspect-ratio:1600/1040;overflow:hidden;perspective:3400px;cursor:pointer;touch-action:pan-y pinch-zoom;-webkit-tap-highlight-color:transparent;line-height:0}
+.bkb{position:absolute;inset:0;transition:opacity .35s ease}.bk.shut .bkb{opacity:0}
 .pg,.leaf{position:absolute;top:0;bottom:0;width:50%}
 .pl{left:0}.pr{right:0}
-.pg,.fc{overflow:hidden}
-.pg img,.fc img{position:absolute;top:0;left:0;height:100%;width:200%;max-width:none;max-height:none;margin:0;display:block}
-.pg img[data-h=r],.fc img[data-h=r]{left:-100%}.pg img[data-h=p],.fc img[data-h=p]{width:100%}
-.pg img:not([src]),.fc img:not([src]){display:none}
-.pl.on::after,.pr.on::after,.fc::after{content:'';position:absolute;inset:0;pointer-events:none}
+.pg,.fc{overflow:hidden;background:#e6dcc8}
+/* a page holds one picture of the whole spread, twice its own width, and shows its half of it */
+.mat .bk :is(.pg,.fc) img{position:absolute;top:0;left:0;height:100%;width:200%;max-width:none;max-height:none;margin:0;display:block;background-size:100% 100%}
+.mat .bk :is(.pg,.fc) img[data-h=r]{left:-100%}.mat .bk :is(.pg,.fc) img[data-h=p]{width:100%}
+.mat .bk img:not([src]){display:none}
+.pg::after,.fc::after{content:'';position:absolute;inset:0;pointer-events:none}
 .leaf{left:50%;transform-origin:0 50%;transform-style:preserve-3d;display:none}
 .leaf.back{left:0;transform-origin:100% 50%}
 .leaf.go{display:block}
 .fc{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .fc.b{transform:rotateY(180deg)}
 .leaf.turn{transition:transform .8s cubic-bezier(.45,.05,.25,1);transform:rotateY(-180deg)}.leaf.back.turn{transform:rotateY(180deg)}
+/* the gutter: a little shade where the two pages meet */
+.pl::after,.fc.b::after,.leaf.back .fc.f::after{background:linear-gradient(to left,rgba(30,22,12,.24),rgba(30,22,12,.05) 3.5%,rgba(30,22,12,0) 9%)}
+.pr::after,.fc.f::after,.leaf.back .fc.b::after{background:linear-gradient(to right,rgba(30,22,12,.24),rgba(30,22,12,.05) 3.5%,rgba(30,22,12,0) 9%)}
+/* the cover fills the same box as a spread, so nothing moves when the book shuts */
+.mat .bk .bkcov{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;object-position:50% 20%;opacity:0;pointer-events:none;transition:opacity .35s ease}
+.bk.shut .bkcov{opacity:1}
+/* every spread at once: a contact sheet, two rows of seven with even 3px gutters. the open one fades, as if lifted out */
+.bks{list-style:none;margin:3px 0 0;padding:0;width:var(--bw);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.bks button{display:block;width:100%;aspect-ratio:1600/1040;padding:0;border:0;background:none;cursor:pointer;line-height:0}
+.mat .bks img{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;display:block;transition:opacity .2s}
+.bks button:hover img{opacity:.78}.bks button[aria-current] img{opacity:.28}
+.bks button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
 .bkbar{display:flex;align-items:baseline;gap:0 16px;flex-wrap:wrap;margin:10px 0 0}
 .bkbar button{border:0;background:none;padding:6px 0;font:inherit;color:var(--ink);cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
-.bkbar button:disabled{color:var(--rule);cursor:default;text-decoration:none}
-.bkn{color:var(--mute)}
-/* the book as an object: a block of kraft pages, tipped back a little, with a cover board */
-.bk::before{content:'';position:absolute;left:4%;right:4%;bottom:-3.2%;height:9%;background:radial-gradient(50% 50% at 50% 50%,rgba(40,30,20,.20),rgba(40,30,20,0) 72%);pointer-events:none}
-.bk.shut::before{display:none}
-.bkcov{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:100%;max-height:100%;width:auto;height:auto;transition:opacity .35s ease}
-.bk:not(.shut) .bkcov{opacity:0;pointer-events:none}
-.bkb{transition:opacity .35s ease}.bk.shut .bkb{opacity:0}
-.bkb{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(7deg);transform-origin:50% 100%}
-.pg.on,.fc{background:#d8c3a2;border-radius:1px}
-.pl.on::after{background:linear-gradient(to left,rgba(40,28,14,.26),rgba(40,28,14,.06) 4%,rgba(255,250,240,.07) 10%,rgba(255,250,240,0) 22%,rgba(40,28,14,0) 86%,rgba(40,28,14,.07))}
-.pr.on::after,.fc.f::after{background:linear-gradient(to right,rgba(40,28,14,.26),rgba(40,28,14,.06) 4%,rgba(255,250,240,.07) 10%,rgba(255,250,240,0) 22%,rgba(40,28,14,0) 86%,rgba(40,28,14,.07))}
-.fc.b::after,.leaf.back .fc.f::after{background:linear-gradient(to left,rgba(40,28,14,.26),rgba(40,28,14,.06) 4%,rgba(255,250,240,.07) 10%,rgba(255,250,240,0) 22%,rgba(40,28,14,0) 86%,rgba(40,28,14,.07))}
-.leaf.back .fc.b::after{background:linear-gradient(to right,rgba(40,28,14,.26),rgba(40,28,14,.06) 4%,rgba(255,250,240,.07) 10%,rgba(255,250,240,0) 22%,rgba(40,28,14,0) 86%,rgba(40,28,14,.07))}
-.pr.on.cov::after,.fc.cov::after{background:linear-gradient(to right,rgba(0,0,0,.18),rgba(0,0,0,0) 3%,rgba(0,0,0,0) 5.2%,rgba(0,0,0,.16) 5.6%,rgba(255,255,255,.16) 6.2%,rgba(255,255,255,0) 7.4%,rgba(0,0,0,0) 90%,rgba(0,0,0,.06))}
+.bkbar button[aria-disabled=true]{color:#a0a0a0;cursor:default;text-decoration:none}
+/* the count keeps one width and the caption comes last, on its own line, so nothing moves under the pointer */
+.bkn{color:var(--mute);min-width:7ch}
+.bkbar .cp{flex:1 0 100%;min-height:3.1em;color:var(--mute)}
 .fc::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:#2a1d10;opacity:0}
 .leaf.turn .fc.f::before{animation:shadeA .75s ease-in}
 .leaf.turn .fc.b::before{animation:shadeB .75s ease-out}
@@ -240,12 +240,10 @@ footer nav{gap:22px}
 .obj .mat{background:none}
 .mat>.pic{display:flex;justify-content:flex-end;align-items:flex-start;width:100%;min-height:0}
 .mat .pic img{max-height:var(--mh);max-width:100%;width:auto}
-/* not the book: a page holds one picture of the whole spread, twice its own width, and shows its half of it */
-.mat .pg img,.mat .fc img{width:200%;max-width:none;max-height:none}
-.mat .pg img[data-h=p],.mat .fc img[data-h=p]{width:100%}
+/* the book and its contact sheet fill one screen together: a spread is .65 as tall as it is wide, two rows of the sheet .186 */
+.k-book .pic{--bw:min(100%,max(480px,calc((100svh - 100px) / .8357)));flex-direction:column;align-items:flex-end;justify-content:flex-start}
 .mat .tri{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4%}
 .mat .tri img{max-height:var(--mh)}
-.mat .bk{width:min(100%,calc(var(--mh) * 1.5385))}
 .mat .words{align-self:stretch;align-items:flex-start;flex-direction:column;justify-content:flex-start;padding:0 0 2vh}
 .mat .words q{font-size:clamp(48px,6.4vw,112px)}
 .mat .eq{width:100%;padding:0 2%}
@@ -255,12 +253,11 @@ footer nav{gap:22px}
 .cap .ca>.m{margin:8px 0 18px}
 .cap .cc{order:2;margin:0 0 18px}.cap .cc p{font-size:15px;line-height:1.45}
 .cap .cb{order:3}.cap .cb .acts{display:flex;flex-wrap:wrap;gap:6px 18px}
-.mat .bk .bkcov{left:auto;right:0;top:0;transform:none;max-height:100%}
 
 .cap .cb .acts{margin-top:0}.cap .cb .inks{margin:0 0 6px}
 .cap .cb .inks{flex-direction:column;align-items:flex-start;gap:2px}
 .cap .cc p{margin:0 0 .6em;max-width:32em}
-.cap .bkbar{margin:0 0 4px}
+.cap .bkbar{margin:8px 0 0}
 /* lately: a contact sheet. even 3px gutters both ways, square cells, pictures clean.
    the title and date come up on hover; on a phone (no hover) they sit on a dark fade at the foot of each cell */
 .lately .lhead{align-items:flex-end;margin-bottom:14px}
@@ -314,12 +311,16 @@ footer nav{gap:22px}
  .plate{grid-template-rows:none}
  .pno{grid-column:1/-1;grid-row:auto;font-size:40px;margin:0}
  .mat,.cap{grid-column:1/-1;grid-row:auto}
- .mat{align-items:flex-start}.mat>.pic{justify-content:flex-start}.mat .bk .bkcov{right:auto;left:0}
+ .mat{align-items:flex-start}.mat>.pic{justify-content:flex-start}
  .mat{--mat:62svh}
  .mat .words{padding:2vh 0}
  .mat .tri{grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}
  .cap{margin-top:4px}
  .cap .cb{order:3}
+ /* the book: the count and buttons come right under the sheet, ahead of the title */
+ .k-book .pic{--bw:100%}
+ .k-book .cap,.k-book .cb{display:contents}.k-book .mat{order:1}.k-book .bkbar{order:2;margin:0}.k-book .ca{order:3}.k-book .cap .cc{order:4;margin:0}.k-book .acts{order:5}
+ .k-book :is(.bkbar,.ca,.cc,.acts){grid-column:1/-1}.k-book .cap .ca>.m{margin-bottom:0}.bkbar .cp{min-height:1.55em}
  .lately .blocks{grid-template-columns:repeat(3,minmax(0,1fr))}
  footer .big{font-size:clamp(22px,7.4vw,40px);overflow-wrap:anywhere}
 }
