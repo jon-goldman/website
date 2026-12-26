@@ -79,7 +79,8 @@ img{display:block;max-width:100%;height:auto}
 /* the book: the real cover, then the pages, turned one leaf at a time */
 .bk9{--span:9;--mh:min(76svh,940px)}.r.bk9 .cap{grid-column:1/span 3}
 .bk{position:relative;width:min(100%,calc(var(--mh) * 1.5385));aspect-ratio:1600/1040;perspective:2800px;cursor:pointer;-webkit-tap-highlight-color:transparent;line-height:0}
-.bk:focus{outline:none}.bk:focus-visible{outline:2px solid var(--ink);outline-offset:6px}
+/* no box round the book when it is turned with the arrow keys: the page count goes from grey to black instead */
+.bk:focus,.bk:focus-visible{outline:none}.plate:has(.bk:focus-visible) .bkn{color:#000}
 .pg,.leaf{position:absolute;top:0;bottom:0;width:50%}
 .pl{left:0}.pr{right:0}
 .pg,.fc{overflow:hidden}
@@ -239,6 +240,9 @@ footer nav{gap:22px}
 .obj .mat{background:none}
 .mat>.pic{display:flex;justify-content:flex-end;align-items:flex-start;width:100%;min-height:0}
 .mat .pic img{max-height:var(--mh);max-width:100%;width:auto}
+/* not the book: a page holds one picture of the whole spread, twice its own width, and shows its half of it */
+.mat .pg img,.mat .fc img{width:200%;max-width:none;max-height:none}
+.mat .pg img[data-h=p],.mat .fc img[data-h=p]{width:100%}
 .mat .tri{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4%}
 .mat .tri img{max-height:var(--mh)}
 .mat .bk{width:min(100%,calc(var(--mh) * 1.5385))}
