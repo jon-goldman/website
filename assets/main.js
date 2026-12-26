@@ -4,11 +4,13 @@ const no=id=>{const n=ix.findIndex(r=>r.id===id);return n<0?'':String(n+1).padSt
 // each work is a plate in a catalogue: its number, the work on a grey mat, then a label in three columns
 // (title and facts | inks and what you can do | what it is)
 const cap=s=>`<div class="cap"><div class="ca"><h3>${esc(s.t)}</h3><div class="m">${esc(s.m)}</div></div><div class="cb">${s.inks?`<div class="inks m">${s.inks.map(n=>`<span>${dot(n)}${esc(n)}</span>`).join('')}</div>`:''}<div class="acts">${s.make?`<button class="open" type="button" aria-expanded="false" data-make="${s.id}">${s.makeLabel||'more views'}</button>`:''}<a href="work/${s.id}/">full page</a>${s.link?`<a href="${s.link[0]}">${esc(s.link[1])}</a>`:''}</div>${s.pages?`<div class="bkbar m" role="group" aria-label="turn the pages"><button type="button" data-d="-1">back</button><span class="bkn"></span><button type="button" data-d="1">turn</button><span class="cp" aria-live="polite"></span></div>`:''}</div><div class="cc">${s.p.map(x=>`<p>${x}</p>`).join('')}</div></div>`;
+// the shape of a picture, so its place is held before it loads
+const ar=wh=>`style="--ar:${(wh[0]/wh[1]).toFixed(4)}"`;
 const art=s=>{
  if(s.kind==='book'){const f=[['cover','the cover'],...s.pages];return `<div class="pic"><div class="bk" role="group" aria-roledescription="book"><img class="bkcov" alt="${esc(s.alt)}"><div class="bkb"><div class="pg pl"><img alt="" loading="lazy"></div><div class="pg pr"><img alt="" loading="lazy"></div><div class="leaf" aria-hidden="true"><div class="fc f"><img alt=""></div><div class="fc b"><img alt=""></div></div></div></div><ol class="bks" aria-label="every spread">${f.map(([n,c],i)=>`<li><button type="button" data-n="${i}" tabindex="-1" aria-label="${esc((i?i+', ':'')+c)}" title="${esc(c)}"><img src="${I('book-s-'+n)}" alt="" width="480" height="312" loading="lazy"></button></li>`).join('')}</ol></div>`}
  if(s.kind==='words')return `<div class="pic words"><q>${s.line}</q><span class="m">${esc(s.sub)}</span></div>`;
- if(s.kind==='tri')return `<div class="pic"><div class="tri">${s.imgs.map((n,i)=>`<div class="stage"><img class="base" src="${I(n)}" alt="${esc(s.alts[i])}" loading="lazy"></div>`).join('')}</div></div>`;
- return `<div class="pic"><div class="stage"><img class="base" src="${I(s.img)}" alt="${esc(s.alt)}" loading="lazy">${s.loop&&!s.loopOnCover?`<video class="mov" ${s.scrub?'data-scrub data-src':'src'}="img/${s.loop}.mp4" muted ${s.scrub?'':'loop '}playsinline preload="none" aria-hidden="true"></video>`:''}</div></div>`;
+ if(s.kind==='tri')return `<div class="pic"><div class="tri">${s.imgs.map((n,i)=>`<div class="stage" ${ar(s.wh[i])}><img class="base" src="${I(n)}" alt="${esc(s.alts[i])}" loading="lazy"></div>`).join('')}</div></div>`;
+ return `<div class="pic"><div class="stage" ${ar(s.wh)}><img class="base" src="${I(s.img)}" alt="${esc(s.alt)}" loading="lazy">${s.loop&&!s.loopOnCover?`<video class="mov" ${s.scrub?'data-scrub data-src':'src'}="img/${s.loop}.mp4" muted ${s.scrub?'':'loop '}playsinline preload="none" aria-hidden="true"></video>`:''}</div></div>`;
 };
 // how big the work sits on its mat. prints keep their true size against each other (green water, the tallest, is the biggest)
 const K={xl:.84,lg:.74,md:.62,sm:.5,wd7:.62,bk9:.8};
@@ -35,7 +37,7 @@ function buildEq(s,sec){let eq=sec.querySelector('.eq');if(eq)return eq;eq=docum
  const n=rows[0].p.length;eq.style.gridTemplateColumns=Array(n).fill('minmax(0,1fr)').join(' auto ')+' auto minmax(0,1fr)';
  eq.innerHTML=rows.map(r=>eqRow(r.p.map(m=>m[0]),r.img,r.p.map(inkOf))).join('');
  sec.querySelector('.pic').after(eq);return eq}
-const swap=(img,src)=>{if(img.getAttribute('src')===src)return;img.style.opacity=0;setTimeout(()=>{img.src=src;(img.decode?img.decode():Promise.resolve()).catch(()=>{}).then(()=>img.style.opacity=1)},still?0:200)};
+const swap=(img,src)=>{if(img.getAttribute('src')===src)return;img.style.opacity=0;setTimeout(()=>{img.src=src;(img.decode?img.decode():Promise.resolve()).catch(()=>{}).then(()=>{if(img.naturalWidth)img.parentNode.style.setProperty('--ar',(img.naturalWidth/img.naturalHeight).toFixed(4));img.style.opacity=1})},still?0:200)};
 const inkOf=m=>m[1].split(' · ').pop();
 function build3d(stage,layers,ins){
  let st=stage.querySelector('.s3');if(st)return st;
