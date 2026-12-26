@@ -117,7 +117,7 @@ img{display:block;max-width:100%;height:auto}
 @keyframes shadeA{0%{opacity:0}100%{opacity:.22}}
 @keyframes shadeB{0%{opacity:.22}100%{opacity:0}}
 /* end matter */
-.end{margin-top:clamp(112px,18vh,220px);padding-top:14px;border-top:1px solid var(--ink)}
+.end{scroll-margin-top:58px;margin-top:clamp(112px,18vh,220px);padding-top:14px;border-top:1px solid var(--ink)}
 .end h2{font-size:var(--display);font-weight:500;font-variation-settings:'wdth' 112;letter-spacing:-.035em;margin:0 0 clamp(28px,5vh,56px);line-height:.95}
 .before{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gap)}
 .before h2{grid-column:1/span 4}.before .cols{padding-top:.6em}.before .cols{grid-column:5/-1;font-size:clamp(17px,1.25vw,19px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px var(--gap)}
@@ -240,6 +240,9 @@ footer nav{gap:22px}
 .obj .mat{background:none}
 .mat>.pic{display:flex;justify-content:flex-end;align-items:flex-start;width:100%;min-height:0}
 .mat .pic img{max-height:var(--mh);max-width:100%;width:auto}
+/* a plate's picture takes its size from its shape (--ar), so the page is its full length before anything loads */
+.mat .stage{display:block;width:min(100%,calc(var(--mh)*var(--ar)))}
+.mat .stage .base{width:100%;aspect-ratio:var(--ar)}
 /* the book and its contact sheet fill one screen together: a spread is .65 as tall as it is wide, two rows of the sheet .186 */
 .k-book .pic{--bw:min(100%,max(480px,calc((100svh - 100px) / .8357)));flex-direction:column;align-items:flex-end;justify-content:flex-start}
 .mat .tri{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4%}
@@ -322,6 +325,6 @@ footer nav{gap:22px}
  .k-book .cap,.k-book .cb{display:contents}.k-book .mat{order:1}.k-book .bkbar{order:2;margin:0}.k-book .ca{order:3}.k-book .cap .cc{order:4;margin:0}.k-book .acts{order:5}
  .k-book :is(.bkbar,.ca,.cc,.acts){grid-column:1/-1}.k-book .cap .ca>.m{margin-bottom:0}.bkbar .cp{min-height:1.55em}
  .lately .blocks{grid-template-columns:repeat(3,minmax(0,1fr))}
- footer .big{font-size:clamp(22px,7.4vw,40px);overflow-wrap:anywhere}
+ footer .big{font-size:clamp(18px,6.9vw,40px);overflow-wrap:anywhere}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.fade{opacity:1;transform:none;transition:none}.stage .base,.sh,.stage .mov,.leaf.turn{transition:none}.leaf.turn .fc::before{animation:none}}
