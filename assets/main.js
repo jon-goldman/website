@@ -17,7 +17,24 @@ const art=s=>{
 const K={xl:.84,lg:.74,md:.62,sm:.5,wd7:.62,bk9:.8};
 const k=s=>s.h?s.h/TALL*.84:s.kind==='tri'?.66:K[s.size]||.74;
 const obj=s=>/ceramics/.test(s.m),riso=s=>/risograph/.test(s.m);
-document.getElementById('work').innerHTML=S.map(s=>`<section class="plate fade k-${s.kind}${obj(s)?' obj':''}${s.paper||riso(s)?' spk':''}" id="${s.id}" aria-label="${esc(s.t)}" style="--k:${k(s).toFixed(3)}"><div class="pno" aria-hidden="true">${no(s.id)}</div><div class="mat">${art(s)}</div>${cap(s)}</section>`).join('');
+const plate=s=>`<section class="plate fade k-${s.kind}${obj(s)?' obj':''}${s.paper||riso(s)?' spk':''}" id="${s.id}" aria-label="${esc(s.t)}" style="--k:${k(s).toFixed(3)}"><div class="pno" aria-hidden="true">${no(s.id)}</div><div class="mat">${art(s)}</div>${cap(s)}</section>`;
+// the prints, one after another in S, share a wall: on a computer they hang together under one label, and each is a way in to its page
+const hung=S.filter(s=>WALL.at[s.id]),size=s=>(s.m.match(/[\d.]+ × [\d.]+ in/)||[''])[0];
+const wall=`<div class="wall spk fade" style="--ww:${WALL.wide[0]};--wh:${WALL.wide[1]};--pw:${WALL.phone[0]};--ph:${WALL.phone[1]}"><div class="wl"><div class="pno" aria-hidden="true">${no(hung[0].id)}–${no(hung[hung.length-1].id)}</div><ol>${hung.map(s=>`<li><h3><a href="work/${s.id}/" data-p="${s.id}"><span class="m">${no(s.id)}</span><span class="tt">${esc(s.t)}</span><span class="m sz">${size(s)}</span></a></h3></li>`).join('')}</ol></div>${hung.map(plate).join('')}</div>`;
+document.getElementById('work').innerHTML=S.map(s=>s===hung[0]?wall:hung.includes(s)?'':plate(s)).join('');
+// the scans keep their white margins, so each sheet is set back by its own to land the ink where WALL says. --under marks the prints that hang below the label, wide and on a phone.
+// each plate keeps its top (--ty, --tp), so a link to it scrolls on down when the wall is taller than the window
+hung.forEach(s=>{const sec=document.getElementById(s.id),at=WALL.at[s.id];sec.style.cssText+=`;--ty:${at[0][1][1]};--tp:${at[0][2][1]};--uy:${+(s.id==='water')};--up:${+(s.id!=='water')}`;
+ sec.querySelectorAll('.stage').forEach((g,i)=>{const [w,a,b,[W,H],[t,r,,l]]=at[i],q=w*100/(100-l-r),dx=q*l/100,dy=q*H/W*t/100,v=n=>n.toFixed(3);
+  g.style.cssText+=`;--w:${v(q)};--x:${v(a[0]-dx)};--y:${v(a[1]-dy)};--px:${v(b[0]-dx)};--py:${v(b[1]-dy)}`;
+  g.insertAdjacentHTML('beforeend',`<a class="go" href="work/${s.id}/" data-p="${s.id}" tabindex="-1" aria-hidden="true"></a>`)})});
+{const w=document.querySelector('.wall'),wl=w.querySelector('.wl'),ph=matchMedia('(max-width:820px) and (orientation:portrait)');
+ // point at a print and its title is underlined
+ const mark=id=>w.querySelectorAll('.wl a').forEach(a=>a.classList.toggle('on',a.dataset.p===id));
+ w.addEventListener('mouseover',e=>{const a=e.target.closest('[data-p]');mark(a&&a.dataset.p)});w.addEventListener('mouseleave',()=>mark());addEventListener('pagehide',()=>mark());
+ // the label has a hole to stand in, above green water or above the trees. when its text is set larger than that, the prints under it move down
+ const g=w.querySelector('.stage'),fit=()=>{const u=g.offsetWidth/g.style.getPropertyValue('--w'),hole=(ph.matches?WALL.at.trees[0][2][1]:WALL.at.water[0][1][1])*u;w.style.setProperty('--push',Math.max(0,Math.ceil(wl.offsetHeight+8-hole))+'px')};
+ fit();if('ResizeObserver' in window){const o=new ResizeObserver(fit);o.observe(wl);o.observe(w)}}
 // the contents on the title page: every plate, by number
 {const t=document.getElementById('toc');if(t)t.innerHTML=ix.map((r,i)=>`<li${r.s?'':' class="np"'}><a href="${r.s?'#'+r.id:'work/'+r.id+'/'}"><span class="m">${r.s?'pl.':'no.'} ${String(i+1).padStart(2,'0')}</span><span>${esc(r.t)}</span><span class="m">${esc(r.y)}</span></a></li>`).join('')}
 // robin hood comes right after the thesis, which names it
@@ -182,8 +199,8 @@ rowsEl.innerHTML=ix.map((r,i)=>{const inner=`<span class="m">${String(i+1).padSt
 const peek=n=>{const r=ix[n];if(!r||!(r.pic||r.line)){pv.classList.remove('on');return}
   pv.innerHTML=r.pic?`<img src="${I(r.pic)}" alt="">`:`<q>${r.line}</q>`;pv.offsetWidth;pv.classList.add('on')};
 // running head: on a computer the bar names the work you are on, like the running head of a printed book
-{const rh=document.getElementById('rh'),secs=[...document.querySelectorAll('#work>section,main~section.end')];let q=0;
- const name=sec=>{const n=ix.findIndex(r=>r.id===sec.id);return n>=0?String(n+1).padStart(2,'0')+' · '+ix[n].t:(sec.querySelector('h2')||{}).textContent||''};
+{const rh=document.getElementById('rh'),secs=[...document.querySelectorAll('#work>*,main~section.end')];let q=0;
+ const name=sec=>{if(sec.classList.contains('wall'))return sec.querySelector('.wl .pno').textContent+' · prints';const n=ix.findIndex(r=>r.id===sec.id);return n>=0?String(n+1).padStart(2,'0')+' · '+ix[n].t:(sec.querySelector('h2')||{}).textContent||''};
  const run=()=>{q=0;const y=innerHeight*.45;let cur=null;for(const s of secs){const r=s.getBoundingClientRect();if(r.top<=y&&r.bottom>y){cur=s;break}}
   const t=cur?name(cur):'';if(rh.textContent!==t){rh.classList.remove('on');rh.textContent=t;if(t){rh.offsetWidth;rh.classList.add('on')}}};
  addEventListener('scroll',()=>{if(!q)q=requestAnimationFrame(run)},{passive:true});run()}
@@ -194,7 +211,7 @@ peek(0);
 }
 // the sticky bar shows the paper under it: how strongly the speckletone sheet shows at the bar, and where its texture sits
 {const hd=document.querySelector('header'),sh=[...document.querySelectorAll('.spk')];let q=0;
- const at=(y,F)=>{for(const s of sh){const r=s.getBoundingClientRect();if(y<r.top||y>r.bottom)continue;
+ const at=(y,F)=>{for(const s of sh){const r=s.getBoundingClientRect();if(!r.height||y<r.top||y>r.bottom)continue;
    const inTop=!(s.previousElementSibling&&s.previousElementSibling.classList.contains('spk')),inBot=!(s.nextElementSibling&&s.nextElementSibling.classList.contains('spk'));
    return [Math.max(0,Math.min(inTop?(y-r.top)/F:1,inBot?(r.bottom-y)/F:1,1)),r.top]}return [0,null]};
  // the sheet in the bar fades exactly as the sheet below it does, top edge to bottom edge, so there is never a line where it meets the page
