@@ -286,17 +286,18 @@ footer nav{gap:22px}
 .cap .bkbar{margin:8px 0 0}
 /* the wall: six prints at their sizes next to each other, all in one window. --u is one inch.
    the scans keep their white margins, gone into the paper by multiply, so neighbours overlap there and the pencil signatures show. nothing here may isolate a print from the paper */
-.wall{--u:min(calc(min(92vw,1440px) / var(--ww)),max(calc((100svh - 130px) / var(--wh)),17px));position:relative;z-index:0;height:calc(var(--wh) * var(--u) + 2 * var(--pg));padding-top:var(--pg)}
-.wall>.plate{display:block;position:static;height:0;padding:0;scroll-margin-top:90px}.wall>.plate::before,.wall>.plate>:is(.pno,.cap){display:none}
+.wall{--u:min(calc(min(92vw,1440px) / var(--ww)),max(calc((100svh - 130px) / var(--wh)),17px));position:relative;z-index:0;height:calc(var(--wh) * var(--u) + 2 * var(--pg) + var(--push,0px));padding-top:var(--pg)}
+.wall>.plate{display:block;position:static;height:0;padding:0;scroll-margin-top:calc(90px - clamp(0px,var(--wh) * var(--u) + var(--push,0px) + 130px - 100svh,var(--ty) * var(--u) + var(--uy) * var(--push,0px)))}.wall>.plate::before,.wall>.plate>:is(.pno,.cap){display:none}
 .wall :is(.mat,.pic,.tri){display:contents}
-.wall .stage{position:absolute;margin:0;left:calc(100% - (var(--ww) - var(--x)) * var(--u));top:calc(var(--pg) + var(--y) * var(--u));width:calc(var(--w) * var(--u))}
+.wall .stage{position:absolute;margin:0;left:calc(100% - (var(--ww) - var(--x)) * var(--u));top:calc(var(--pg) + var(--y) * var(--u) + var(--uy) * var(--push,0px));width:calc(var(--w) * var(--u))}
 .wall .stage .base{display:block;width:100%;height:auto;max-width:none;max-height:none}
 .go{position:absolute;inset:3.5% 4%}
 .wl{position:absolute;z-index:1;left:0;top:var(--pg);width:calc(100% - (var(--ww) - 9.68) * var(--u));container-type:inline-size}
 .wl .pno{margin:0 0 clamp(12px,2vh,24px)}
 .wl ol{list-style:none;margin:0;padding:0;font-size:clamp(13px,calc(.62 * var(--u)),18px);line-height:1.3;font-weight:500;font-variation-settings:'wdth' 106;letter-spacing:-.01em}
 .wl a{display:grid;grid-template-columns:2em minmax(0,1fr) auto;align-items:baseline;padding:2px 0;text-decoration:none}
-.wl a.on,.wl a:hover{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}.wl a .m{text-decoration:none}
+.wl h3{margin:0;font:inherit;font-variation-settings:inherit;letter-spacing:inherit}
+.wl .tt{overflow-wrap:anywhere}.wl a:hover{color:var(--ink)}.wl a:is(.on,:hover) .tt{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 .wl .sz{display:none}@container (min-width:330px){.wl .sz{display:block}}
 /* lately: a contact sheet. even 3px gutters both ways, square cells, pictures clean.
    the title and date come up on hover; on a phone (no hover) they sit on a dark fade at the foot of each cell */
@@ -361,11 +362,14 @@ footer nav{gap:22px}
  .k-book .pic{--bw:100%}
  .k-book .cap,.k-book .cb{display:contents}.k-book .mat{order:1}.k-book .bkbar{order:2;margin:0}.k-book .ca{order:3}.k-book .cap .cc{order:4;margin:0}.k-book .acts{order:5}
  .k-book :is(.bkbar,.ca,.cc,.acts){grid-column:1/-1}.k-book .cap .ca>.m{margin-bottom:0}.bkbar .cp{min-height:1.55em}
- /* the wall on a phone: the label and green water, then the trees, then the two wide ones */
- .wall{--u:calc(92vw / var(--pw));height:calc(var(--ph) * var(--u) + 2 * var(--pg))}
- .wall .stage{left:calc(var(--px) * var(--u));top:calc(var(--pg) + var(--py) * var(--u))}
- .wl{width:calc((var(--pw) - 10.6) * var(--u))}.wl .pno{font-size:min(64px,calc(3.3 * var(--u)));margin-bottom:calc(.7 * var(--u))}.wl ol{font-size:clamp(12.5px,calc(1.23 * var(--u)),19px)}.wl a{grid-template-columns:1.9em minmax(0,1fr) auto;padding:calc(.62 * var(--u)) 0}
  .lately .blocks{grid-template-columns:repeat(3,minmax(0,1fr))}
  footer .big{font-size:clamp(18px,6.9vw,40px);overflow-wrap:anywhere}
+}
+/* the wall on an upright phone: the label and green water, then the trees, then the two wide ones */
+@media(max-width:820px) and (orientation:portrait){
+ .wall{--u:calc(92vw / var(--pw));height:calc(var(--ph) * var(--u) + 2 * var(--pg) + var(--push,0px))}
+ .wall>.plate{scroll-margin-top:calc(90px - clamp(0px,var(--ph) * var(--u) + var(--push,0px) + 130px - 100svh,var(--tp) * var(--u) + var(--up) * var(--push,0px)))}
+ .wall .stage{left:calc(var(--px) * var(--u));top:calc(var(--pg) + var(--py) * var(--u) + var(--up) * var(--push,0px))}
+ .wl{width:calc((var(--pw) - 10.6) * var(--u))}.wl .pno{font-size:min(64px,calc(3.3 * var(--u)));margin-bottom:calc(.7 * var(--u))}.wl ol{font-size:clamp(12.5px,calc(1.23 * var(--u)),19px)}.wl a{grid-template-columns:1.9em minmax(0,1fr) auto;padding:calc(.62 * var(--u)) 0}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.fade{opacity:1;transform:none;transition:none}.stage .base,.sh,.stage .mov,.leaf.turn{transition:none}.leaf.turn .fc::before{animation:none}.nxi,.nxw span{transition:none}}
