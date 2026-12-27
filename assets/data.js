@@ -7,36 +7,45 @@ const INK={'sunflower':'#ffb511','bright red':'#f15060','kelly green':'#67b346',
 const dot=n=>INK[n]?`<i class="dot" style="--c:${INK[n]}" aria-hidden="true"></i>`:'';
 // true scale: the tallest print (green water, 16.25 in) gets the full xl height, the rest in proportion
 const TALL=16.25;
+// the six prints hang on one wall at their sizes next to each other. in inches: how wide the ink is, where it hangs on a computer, where it hangs on a phone,
+// then the scan's size in px and its white margins in % (top right bottom left). the gap is .95 in, about what the margins of two real sheets leave.
+// true to size within 2%, but for wavy lights, 5% small to stand level with matador
+const WALL={wide:[40.15,23.89],phone:[29.52,39.74],at:{
+ matador:[[14.06,[10.63,14.8],[0,30.65],[1443,975],[4.6,2.9,4.5,2.1]]],
+ trees:[[9.21,[10.63,0],[0,15.85],[940,1364],[3.2,4.9,3.2,4.8]],[9.21,[20.79,0],[10.16,15.85],[916,1332],[3.3,4.7,3.4,4.9]],[9.21,[30.94,0],[20.31,15.85],[945,1373],[3.1,4.7,3.1,4.8]]],
+ water:[[9.68,[0,8.99],[19.84,0],[994,1488],[2.2,4.4,2.8,3.2]]],
+ light:[[14.51,[25.64,14.8],[15.01,30.65],[1459,950],[4.7,3.2,4.6,2.6]]]}};
 const TREE='a tree at lake tahoe, shot on 35mm film and mirrored, printed in two inks that sit a little off-register. the first run sold out at the brooklyn fine art print fair in a day and a half.';
 // the book, in reading order: family, then money, then prints and clay. kind: pic | tri | words. size: xl lg md sm wd. side: l r c.
 // make: other views, or the ink passes of a print (plate:true puts each on its own sheet)
+// wh: the picture's own width and height in pixels, so the page holds its place before it loads and the menu links land where they should
 const S=[
  {id:'book',t:'and don\'t say it\'s interesting',m:'2020– · hand-bound artist book',kind:'book',img:'book-cover',pv:'book-16',open:'16',size:'bk9',side:'r',line:'and don\'t say it\'s interesting',alt:'The collage cover in ochre, with cobalt and white paint, gold leaf and a handwritten address',
   p:['my great-aunt eleanor\'s 1999 letter and sixty years of family records, typewriter strikethroughs kept.'],
   pages:[['01','the opening note, september 2024'],['10','brighton beach, and a school letter from 1952'],['13','naturalization papers and a census sheet'],['14','a dictionary of gypsy life and lore'],['16','eleanor\'s letter about the hurricane, 1964'],['17','the letter, page two, and the house'],['18','a birth certificate and a growth chart'],['20','ma greene and husband jack, 1967'],['21','postcards from wake island and vietnam'],['23','flowers, and a letter from 1969'],['27','obituaries, 1969'],['28','a letter from 12/24/70'],['29','the miami review, february 1969']]},
- {id:'film',t:'past projections',m:'2026 · film, about 6 min · super 8 and vhs',kind:'pic',img:'film-vhs',loop:'film-loop',loopOnCover:1,size:'xl',side:'l',line:'born in győr in 1894. she claimed 1900.',alt:'A VHS frame of a woman in a patterned dress, stamped 9:52 PM 7/12/93, cut over other footage',
+ {id:'film',t:'past projections',m:'2026 · film, about 6 min · super 8 and vhs',kind:'pic',img:'film-vhs',wh:[1600,900],loop:'film-loop',loopOnCover:1,size:'xl',side:'l',line:'born in győr in 1894. she claimed 1900.',alt:'A VHS frame of a woman in a patterned dress, stamped 9:52 PM 7/12/93, cut over other footage',
   p:['1960s super 8 and a vhs interview with ma green, cut over each other. “born in győr in 1894. she claimed 1900.”'],
   make:[['film-title','title'],['film-snow','super 8, 1960s'],['film-cutout','snow'],['film-baby','a baby, on tv']],makeLabel:'more stills'},
  {id:'thesis',t:'blueprints of tolerable suffering',m:'2025–27 · mfa thesis · reviewed dec 7',kind:'words',line:'blueprints of tolerable suffering',sub:'thesis, in progress',
   p:['the thesis reads the documents philanthropy runs on: pitch decks, theories of change, impact dashboards. i wrote some of them at robin hood.','in 2021 the expanded child tax credit cut child poverty nearly in half. it expired that december, and the sector carried on with its documents.']},
- {id:'gospel',t:'the gospel of wealth, annotated',m:'2026 · artist book, in progress',kind:'pic',img:'gospel-chart',size:'lg',side:'l',alt:'A dark screenprint: a bar chart of five hedge fund managers\' avoided taxes beside their gifts to the Robin Hood Foundation, a halftone portrait of Andrew Carnegie and his line on speculation, over a scatter of copper survey marks',
+ {id:'gospel',t:'the gospel of wealth, annotated',m:'2026 · artist book, in progress',kind:'pic',img:'gospel-chart',wh:[1600,1171],size:'lg',side:'l',alt:'A dark screenprint: a bar chart of five hedge fund managers\' avoided taxes beside their gifts to the Robin Hood Foundation, a halftone portrait of Andrew Carnegie and his line on speculation, over a scatter of copper survey marks',
   p:['i scanned carnegie\'s 1889 essay and work back into it. i redact passages and paste in clippings and charts from the years since. each page gets three inches of margin for what runs off it.','shown here: a screenprint made from the same material.'],soon:'photographs of the book to come'},
- {id:'matador',t:'matador',paper:1,m:'2026 · risograph, 15 × 10.5 in, edition of 25 · with ezgi eyigor',kind:'pic',img:'print-ring',size:'wd7',side:'r',ins:[4.6,3.0,4.6,2.1],h:10.5,inks:['scarlet','purple','black'],alt:'A bullfight in red and violet: three matadors and three bulls before a full stand',
+ {id:'matador',t:'matador',paper:1,m:'2026 · risograph, 15 × 10.5 in, edition of 25 · with ezgi eyigor',kind:'pic',img:'print-ring',wh:[1443,975],size:'wd7',side:'r',ins:[4.6,3.0,4.6,2.1],h:10.5,inks:['scarlet','purple','black'],alt:'A bullfight in red and violet: three matadors and three bulls before a full stand',
   p:['a bullfight, from an old family photo that was last printed in 2003. we left in the seams from the old scan.'],
   make:[['matador-1','pass 1 · scarlet',1],['matador-2','pass 2 · purple',1],['matador-3','pass 3 · black',1]],makeLabel:'ink by ink'},
- {id:'trees',t:'untitled (tree composition)',m:'2026 · risograph, three colorways, 10 × 15 in · with ezgi eyigor',kind:'tri',ins:[3.2,4.9,3.2,4.8],groups:['tree-sunflower-red','tree-green-teal','tree-purple-pink'],imgs:['print-tree-red','print-tree-green','print-tree-violet'],
+ {id:'trees',t:'untitled (tree composition)',m:'2026 · risograph, three colorways, 10 × 15 in · with ezgi eyigor',kind:'tri',ins:[3.2,4.9,3.2,4.8],groups:['tree-sunflower-red','tree-green-teal','tree-purple-pink'],imgs:['print-tree-red','print-tree-green','print-tree-violet'],wh:[[940,1364],[916,1332],[945,1373]],
   alts:['The mirrored tree in sunflower and bright red','The mirrored tree in kelly green and teal','The mirrored tree in purple and fluorescent pink'],
   p:[TREE],link:['https://backyardpress.club','at backyard press club'],paper:1,
   make:[['tree-sunflower-red-1','pass 1 · sunflower',1],['tree-sunflower-red-2','pass 2 · bright red',1],['tree-green-teal-1','pass 1 · kelly green',1],['tree-green-teal-2','pass 2 · teal',1],['tree-purple-pink-1','pass 1 · purple',1],['tree-purple-pink-2','pass 2 · fluorescent pink',1]],makeLabel:'ink by ink'},
- {id:'water',t:'green water',m:'2026 · risograph, 10.5 × 16.25 in, edition of 25 · with ezgi eyigor',kind:'pic',img:'print-water',size:'xl',side:'l',ins:[2.2,4.6,3.0,3.3],h:16.25,inks:['sunflower','light lime','kelly green','blue'],alt:'Water in yellow-green, orange and blue, with leaves reflected on its surface',
+ {id:'water',t:'green water',m:'2026 · risograph, 10.5 × 16.25 in, edition of 25 · with ezgi eyigor',kind:'pic',img:'print-water',wh:[994,1488],size:'xl',side:'l',ins:[2.2,4.6,3.0,3.3],h:16.25,inks:['sunflower','light lime','kelly green','blue'],alt:'Water in yellow-green, orange and blue, with leaves reflected on its surface',
   p:['water at akyaka, on the turkish coast, from a 35mm photo, with leaves reflected on the surface. four inks.'],
   make:[['green-water-1','pass 1 · sunflower',1],['green-water-2','pass 2 · light lime',1],['green-water-3','pass 3 · kelly green',1],['green-water-4','pass 4 · blue',1]],makeLabel:'ink by ink'},
- {id:'light',t:'wavy lights',m:'2026 · risograph, 16.25 × 10.75 in · signed, 14 of 25',kind:'pic',img:'print-light',size:'lg',side:'r',inks:['yellow','scarlet','teal','black'],alt:'A long exposure of oncoming headlights in red, orange and white on a dark ground',
+ {id:'light',t:'wavy lights',m:'2026 · risograph, 16.25 × 10.75 in · signed, 14 of 25',kind:'pic',img:'print-light',wh:[1459,950],size:'lg',side:'r',inks:['yellow','scarlet','teal','black'],alt:'A long exposure of oncoming headlights in red, orange and white on a dark ground',
   p:['a long exposure of oncoming headlights in the southwest, 2015.']},
- {id:'vessel',t:'vessel, stoneware',m:'2026 · ceramics',kind:'pic',img:'tower-turned',size:'xl',side:'l',alt:'The vessel turned, its cream foot now at the top: clay left bare, then cobalt, then metal',
+ {id:'vessel',t:'vessel, stoneware',m:'2026 · ceramics',kind:'pic',img:'tower-turned',wh:[731,1320],size:'xl',side:'l',alt:'The vessel turned, its cream foot now at the top: clay left bare, then cobalt, then metal',
   p:['slab built, then glazed in bands: metal on top, cobalt in the middle, the foot left bare.','with it, glaze test blocks in black, cobalt, violet, green and grey.'],
   make:[['tower','standing'],['tower-front','front'],['tower-close','the glaze, close'],['glaze-all','glaze tests'],['glaze-green','test: green over red'],['glaze-lead','tests: green, violet, black']]},
- {id:'cup',t:'coil cup',m:'2026 · ceramics',kind:'pic',img:'cup-side',size:'md',side:'r',alt:'A coil-built cup on a tall stem, with a small handle joining bowl to stem',
+ {id:'cup',t:'coil cup',m:'2026 · ceramics',kind:'pic',img:'cup-side',wh:[921,1275],size:'md',side:'r',alt:'A coil-built cup on a tall stem, with a small handle joining bowl to stem',
   p:['coils left showing, outside and in. the handle holds the bowl to its stem.'],
   make:[['cup-top','from above'],['cup-back','from behind']]}
 ];
