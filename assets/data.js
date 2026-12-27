@@ -29,7 +29,7 @@ const S=[
  {id:'film',t:'past projections',m:'2026 · film, about 6 min · super 8 and vhs',kind:'pic',img:'film-vhs',wh:[1600,900],loop:'film-loop',loopOnCover:1,size:'xl',side:'l',line:'born in győr in 1894. she claimed 1900.',alt:'A VHS frame of a woman in a patterned dress, stamped 9:52 PM 7/12/93, cut over other footage',
   p:['1960s super 8 and a vhs interview with ma green, cut over each other. “born in győr in 1894. she claimed 1900.”'],
   make:[['film-title','title'],['film-snow','super 8, 1960s'],['film-cutout','snow'],['film-baby','a baby, on tv']],makeLabel:'more stills'},
- {id:'thesis',t:'blueprints of tolerable suffering',m:'2025–27 · mfa thesis · reviewed dec 7',kind:'words',line:'blueprints of tolerable suffering',sub:'thesis, in progress',
+ {id:'thesis',t:'design for making power legible',m:'2025–27 · mfa thesis · reviewed dec 7',kind:'words',line:'design for making power legible',sub:'thesis, in progress',
   p:['the thesis reads the documents philanthropy runs on: pitch decks, theories of change, impact dashboards. i wrote some of them at robin hood.','in 2021 the expanded child tax credit cut child poverty nearly in half. it expired that december, and the sector carried on with its documents.']},
  {id:'gospel',t:'the gospel of wealth, annotated',m:'2026 · artist book, in progress',kind:'pic',img:'gospel-chart',wh:[1600,1171],size:'lg',side:'l',alt:'A dark screenprint: a bar chart of five hedge fund managers\' avoided taxes beside their gifts to the Robin Hood Foundation, a halftone portrait of Andrew Carnegie and his line on speculation, over a scatter of copper survey marks',
   p:['i scanned carnegie\'s 1889 essay and work back into it. i redact passages and paste in clippings and charts from the years since. each page gets three inches of margin for what runs off it.','shown here: a screenprint made from the same material.'],soon:'photographs of the book to come'},
@@ -61,7 +61,7 @@ const MORE=[
  {id:'manual',t:'75-year wealth redistribution manual',m:'document, 110 pages, credited to chatgpt',y:'2025',p:['a 110-page document, credited to chatgpt.'],soon:'pages to come'},
  {id:'cash',t:'covid-19 cash assistance',m:'robin hood',y:'2020–21',
   p:['federal relief left undocumented new yorkers out in 2020. i co-designed how more than $10 million in cash reached 5,000 of them.'],
-  also:['robin hood','senior manager, program & impact · 2019–25',['helped write mobility milestones, the theory of change robin hood\'s grantmaking now runs on.','advised affordable-housing startups in the blue ridge labs fellowship.','ran grant operations across $750M+.']]},
+  also:['robin hood','senior manager, program & impact · 2019–25',['facilitated the 2023 update of mobility milestones, the theory of change robin hood\'s grantmaking runs on.','advised affordable-housing startups in the blue ridge labs fellowship.','ran grant operations across $750M+.']]},
  {id:'benefits',t:'nyc benefits access',m:'monitor deloitte',y:'2015–19',
   p:['a strategy, and a multi-year technology grant of more than $14 million, for helping people claim the benefits they already qualify for. the client was a national anti-poverty foundation.'],
   also:['monitor deloitte','consultant, strategy & operations · 2015–19',['project lead on a gates-funded child mortality initiative, sub-saharan africa and southeast asia.','co-founded deloitte\'s largest pro bono program: donor strategy and impact measurement for atlanta habitat for humanity.']]}
