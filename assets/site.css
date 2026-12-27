@@ -182,8 +182,27 @@ footer{display:flex;gap:8px 22px;flex-wrap:wrap}
 .pq q s{text-decoration-thickness:.06em}.pq .m{display:block;margin-top:18px}
 .pgb.solo .pgt{grid-column:1/span 7;position:static}
 .pgb.solo .pgt p{font-size:clamp(20px,1.7vw,24px);line-height:1.35;max-width:26em}
-.pgend{display:flex;justify-content:space-between;align-items:baseline;gap:16px 40px;flex-wrap:wrap;border-top:1px solid var(--ink);margin-top:clamp(96px,16vh,180px);padding:16px 0 56px}
-.pgend .nx{font-size:var(--title);font-weight:500;font-variation-settings:'wdth' 106;letter-spacing:-.02em;text-decoration:none}
+/* the foot of every page: the next work comes up over the bottom edge of the window, and the page ends in the middle of it.
+   nothing here may take a transform, an opacity or a z-index, or the prints stop multiplying into the paper */
+#pg{display:flex;flex-direction:column;min-height:100svh}
+.pgend{position:relative;margin-top:auto;padding-top:clamp(112px,19svh,220px)}
+.nxl{display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding-bottom:18px}
+.nxl .nx{font-size:var(--title);font-weight:500;font-variation-settings:'wdth' 106;letter-spacing:-.02em;line-height:1.15;text-decoration:none;text-wrap:balance}
+.nxl .back{flex:none}
+.nxp{display:block;overflow:hidden;color:inherit;text-decoration:none;height:min(56svh,620px,calc(min(92vw,var(--w))*var(--ar)*.84))}
+.nxi{display:block;position:relative;top:24px;width:min(100%,var(--w));margin:0 auto;transition:top .6s cubic-bezier(.2,.8,.2,1)}
+.nxi>span{display:block;overflow:hidden}.nxi img{max-width:none;height:auto}
+.nx3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3%}
+/* a work with no picture: the title itself comes up, its last line cut by the edge */
+.nxw{height:auto}.nxw span{display:block;position:relative;top:0;font-size:min(13.3vw,clamp(52px,10.6vw,168px));font-weight:500;font-variation-settings:'wdth' 112;letter-spacing:-.045em;line-height:.93;margin-bottom:-.3em;text-wrap:balance;transition:top .6s cubic-bezier(.2,.8,.2,1)}
+@media(hover:hover){.nxp:hover .nxi{top:0}.nxw:hover{color:var(--ink)}.nxw:hover span{top:-.1em}}
+/* it stands on the next page's ground: the sheet fades in under a print, and fades out to white under a pot */
+.onpaper .nxi img{mix-blend-mode:multiply}
+.topaper::before,.towhite::before{content:'';position:absolute;z-index:-1;top:0;bottom:0;left:calc(50% - 50vw);width:100vw;pointer-events:none;--f:linear-gradient(transparent,#000 clamp(96px,17svh,200px));-webkit-mask-image:var(--f);mask-image:var(--f)}
+.topaper::before{opacity:.5;background:#f6f1e6 url(../img/speckle.png) 0 0/512px 512px}.towhite::before{background:var(--bg)}
+/* narrow phones: the bar stays on one line, so it never lies over the page */
+@media(max-width:389px){.pgbar{flex-wrap:nowrap;column-gap:8px}.pgbar .back{white-space:nowrap}.pgbar nav{gap:10px;white-space:nowrap}}
+@media(max-width:349px){.pgbar nav span{display:none}}
 /* on a computer: the cover film fills the first screen, lately is an even grid, the bar carries a running head */
 @media(min-width:821px){
  header .m,.pgbar .m{font-size:13px}nav{gap:24px}
@@ -201,6 +220,7 @@ footer nav{gap:22px}
  .pv{display:none}.ix{grid-column:1/-1}
  .spread{padding-top:96px}
  .eq{grid-template-columns:repeat(3,minmax(0,1fr))!important}.eq .op{display:none}
+ .nxp:not(.nxw){position:relative;left:50%;width:100vw;margin-left:-50vw;height:min(46svh,calc(var(--pw)*var(--ar)*.84))}.nxi{width:var(--pw);margin:0 0 0 calc((100vw - var(--pw))*var(--fx));top:16px}
  .pgt,.pgm,.pgb.solo .pgt{grid-column:1/-1;position:static}.pgm{margin-top:36px}.pgv .grid{grid-template-columns:minmax(0,1fr)}
 }
 /* ── the catalogue ───────────────────────────────────────────────────────────
@@ -324,4 +344,4 @@ footer nav{gap:22px}
  .lately .blocks{grid-template-columns:repeat(3,minmax(0,1fr))}
  footer .big{font-size:clamp(22px,7.4vw,40px);overflow-wrap:anywhere}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.fade{opacity:1;transform:none;transition:none}.stage .base,.sh,.stage .mov,.leaf.turn{transition:none}.leaf.turn .fc::before{animation:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.fade{opacity:1;transform:none;transition:none}.stage .base,.sh,.stage .mov,.leaf.turn{transition:none}.leaf.turn .fc::before{animation:none}.nxi,.nxw span{transition:none}}
