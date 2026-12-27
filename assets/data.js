@@ -9,6 +9,14 @@ const dot=n=>INK[n]?`<i class="dot" style="--c:${INK[n]}" aria-hidden="true"></i
 const POTS=s=>`<div class="pots" style="--ph:min(${s.tall[0]}svh,${s.tall[1]}px);--sum:${(s.sides.reduce((a,x)=>a+x[2]/x[3],0)/(1-(s.sides.length-1)*s.gap/100)).toFixed(4)};--pgap:${s.gap}%">${s.sides.map(([n,a,w,h])=>`<img src="${I(n)}" alt="${esc(a)}" width="${w}" height="${h}" style="--a:${(w/h).toFixed(4)}" loading="lazy">`).join('')}</div>`;
 // true scale: the tallest print (green water, 16.25 in) gets the full xl height, the rest in proportion
 const TALL=16.25;
+// the six prints hang on one wall at their sizes next to each other. in inches: how wide the ink is, where it hangs on a computer, where it hangs on a phone,
+// then the scan's size in px and its white margins in % (top right bottom left). the gap is .95 in, about what the margins of two real sheets leave.
+// true to size within 2%, but for wavy lights, 5% small to stand level with matador
+const WALL={wide:[40.15,23.89],phone:[29.52,39.74],at:{
+ matador:[[14.06,[10.63,14.8],[0,30.65],[1443,975],[4.6,2.9,4.5,2.1]]],
+ trees:[[9.21,[10.63,0],[0,15.85],[940,1364],[3.2,4.9,3.2,4.8]],[9.21,[20.79,0],[10.16,15.85],[916,1332],[3.3,4.7,3.4,4.9]],[9.21,[30.94,0],[20.31,15.85],[945,1373],[3.1,4.7,3.1,4.8]]],
+ water:[[9.68,[0,8.99],[19.84,0],[994,1488],[2.2,4.4,2.8,3.2]]],
+ light:[[14.51,[25.64,14.8],[15.01,30.65],[1459,950],[4.7,3.2,4.6,2.6]]]}};
 const TREE='a tree at lake tahoe, shot on 35mm film and mirrored, printed in two inks that sit a little off-register. the first run sold out at the brooklyn fine art print fair in a day and a half.';
 // the book, in reading order: family, then money, then prints and clay. kind: pic | tri | pots | words. size: xl lg md sm wd. side: l r c.
 // make: other views, or the ink passes of a print (plate:true puts each on its own sheet)
