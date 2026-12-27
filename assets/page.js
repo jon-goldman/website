@@ -5,13 +5,14 @@
  const fig=(src,c,cls)=>`<figure${cls?` class="${cls}"`:''}><img src="${src}" alt="${esc(c)}" loading="lazy"><figcaption class="m">${esc(c)}</figcaption></figure>`;
  const lead=s=>{
   if(s.kind==='words')return `<div class="pq"><q>${s.line}</q><span class="m">${esc(s.sub)}</span></div>`;
+  if(s.kind==='pots')return POTS(s);
   if(s.kind==='tri')return `<div class="tri3">${s.imgs.map((n,i)=>`<img src="${I(n)}" alt="${esc(s.alts[i])}">`).join('')}</div>`;
   if(s.loop)return `<figure><video src="${BASE}img/${s.loop}.mp4" poster="${I(s.img)}" muted loop playsinline autoplay aria-label="${esc(s.alt)}"></video></figure>`;
   return `<figure><img src="${I(s.img)}" alt="${esc(s.alt)}"></figure>`};
  const views=s=>{
   if(s.pages)return `<section class="pgv"><h2>the pages</h2><div class="grid">${s.pages.map(([n,c])=>fig(I('book-'+n),c,n==='01'?'':'wide')).join('')}</div></section>`;
   if(!s.make)return '';
-  return `<section class="pgv"><h2>${esc(s.makeLabel||'more views')}</h2><div class="grid">${s.make.map(([n,c,pl])=>pl?`<figure><span class="sheet"><img src="${L(n)}" alt="${esc(c)} plate" loading="lazy"></span><figcaption class="m">${esc(c)}</figcaption></figure>`:fig(I(n),c)).join('')}</div></section>`};
+  return `<section class="pgv"><h2>${esc(s.makeLabel||'more views')}</h2><div class="grid">${s.make.map(([n,c,pl],i,A)=>pl?`<figure><span class="sheet"><img src="${L(n)}" alt="${esc(c)} plate" loading="lazy"></span><figcaption class="m">${esc(c)}</figcaption></figure>`:fig(I(n),c,A.length%2&&i===A.length-1?'wide':'')).join('')}</div></section>`};
  const url=r=>`${HOME}work/${r.id}/`;
  const n=ix.findIndex(r=>r.id===root.dataset.work),r=ix[n];
  if(r){const s=r.s,prev=ix[(n-1+ix.length)%ix.length],next=ix[(n+1)%ix.length];
