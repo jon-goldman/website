@@ -186,22 +186,22 @@ footer{display:flex;gap:8px 22px;flex-wrap:wrap}
    nothing here may take a transform, an opacity or a z-index, or the prints stop multiplying into the paper */
 #pg{display:flex;flex-direction:column;min-height:100svh}
 .pgend{position:relative;margin-top:auto;padding-top:clamp(112px,19svh,220px)}
-.nxl{display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding-bottom:18px}
-.nxl .nx{font-size:var(--title);font-weight:500;font-variation-settings:'wdth' 106;letter-spacing:-.02em;line-height:1.15;text-decoration:none;text-wrap:balance}
+.nxl{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 20px;padding-bottom:18px}
+.nxl .nx{flex:1 1 5em;font-size:var(--title);font-weight:500;font-variation-settings:'wdth' 106;letter-spacing:-.02em;line-height:1.15;text-decoration:none;text-wrap:balance}
 .nxl .back{flex:none}
 .nxp{display:block;overflow:hidden;color:inherit;text-decoration:none;height:min(56svh,620px,calc(min(92vw,var(--w))*var(--ar)*.84))}
 .nxi{display:block;position:relative;top:24px;width:min(100%,var(--w));margin:0 auto;transition:top .6s cubic-bezier(.2,.8,.2,1)}
 .nxi>span{display:block;overflow:hidden}.nxi img{max-width:none;height:auto}
 .nx3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3%}
 /* a work with no picture: the title itself comes up, its last line cut by the edge */
-.nxw{height:auto}.nxw span{display:block;position:relative;top:0;font-size:min(13.3vw,clamp(52px,10.6vw,168px));font-weight:500;font-variation-settings:'wdth' 112;letter-spacing:-.045em;line-height:.93;margin-bottom:-.3em;text-wrap:balance;transition:top .6s cubic-bezier(.2,.8,.2,1)}
-@media(hover:hover){.nxp:hover .nxi{top:0}.nxw:hover{color:var(--ink)}.nxw:hover span{top:-.1em}}
-/* it stands on the next page's ground: the sheet fades in under a print, and fades out to white under a pot */
+.nxw{height:auto}.nxw span{display:block;position:relative;top:0;font-size:min(13.3vw,clamp(52px,10.6vw,168px),28svh);-webkit-text-size-adjust:none;text-size-adjust:none;overflow-wrap:anywhere;font-weight:500;font-variation-settings:'wdth' 112;letter-spacing:-.045em;line-height:.93;margin-bottom:-.3em;text-wrap:balance;transition:top .6s cubic-bezier(.2,.8,.2,1)}
+@media(hover:hover){.nxp:hover .nxi{top:0}.nxw:hover span{top:-.05em}}.nxw:hover{color:var(--ink)}
+/* it stands on the next page's ground: the sheet fades in under a print, and fades out to white under a pot. it starts no higher than the bar's lower edge, so no line shows there in a short window */
 .onpaper .nxi img{mix-blend-mode:multiply}
-.topaper::before,.towhite::before{content:'';position:absolute;z-index:-1;top:0;bottom:0;left:calc(50% - 50vw);width:100vw;pointer-events:none;--f:linear-gradient(transparent,#000 clamp(96px,17svh,200px));-webkit-mask-image:var(--f);mask-image:var(--f)}
+.topaper::before,.towhite::before{content:'';position:absolute;z-index:-1;bottom:0;height:min(100%,calc(100svh - 58px));left:calc(50% - 50vw);width:100vw;pointer-events:none;--f:linear-gradient(transparent,#000 clamp(96px,17svh,200px));-webkit-mask-image:var(--f);mask-image:var(--f)}
 .topaper::before{opacity:.5;background:#f6f1e6 url(../img/speckle.png) 0 0/512px 512px}.towhite::before{background:var(--bg)}
-/* narrow phones: the bar stays on one line, so it never lies over the page */
-@media(max-width:389px){.pgbar{flex-wrap:nowrap;column-gap:8px}.pgbar .back{white-space:nowrap}.pgbar nav{gap:10px;white-space:nowrap}}
+/* narrow phones: a tighter bar, so it stays on one line and off the page (text enlarged in the browser still wraps) */
+@media(max-width:389px){.pgbar{column-gap:8px}.pgbar .back{white-space:nowrap}.pgbar nav{gap:10px;white-space:nowrap}}
 @media(max-width:349px){.pgbar nav span{display:none}}
 /* on a computer: the cover film fills the first screen, lately is an even grid, the bar carries a running head */
 @media(min-width:821px){

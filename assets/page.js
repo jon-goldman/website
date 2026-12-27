@@ -15,15 +15,15 @@
  const url=r=>`${HOME}work/${r.id}/`;
  // the foot of every page: the next work is already coming up over the bottom edge of the window, cut off by it.
  // w: the widest its picture goes, in px, before the scan looks soft. pw: its width on a phone in vw, over 100 where a wide picture has to run off the sides to come up tall, and fx: which part of it shows then (0 left, 1 right).
- // wh: the file's own size. ins: a print's white margin in % (top right bottom left), cropped so the ink itself comes up. a work with no picture comes up as its own title
- const RISE={book:{w:1000,pw:136,fx:.75,wh:[1240,994]},film:{w:1600,pw:176,fx:.62,wh:[1600,900]},gospel:{w:1600,pw:150,fx:.12,wh:[1600,1171]},
-  matador:{w:1440,pw:160,fx:.3,wh:[1443,975],ins:[4.7,3,4.7,2.2]},trees:{w:1440,pw:198,fx:.5,wh:[930,1350],ins:[3.4,4.9,3.4,4.9]},water:{w:850,pw:100,wh:[994,1488],ins:[2.3,4.5,3,3.3]},light:{w:1440,pw:160,fx:.6,wh:[1459,950],ins:[4.9,3.3,4.7,2.7]},
+ // wh: the file's own size (trees: one size standing in for its three files). ins: a print's white margin in % (top right bottom left), cropped so the ink itself comes up. a work with no picture comes up as its own title
+ const RISE={book:{w:1000,pw:136,fx:.75,wh:[1240,994]},film:{w:1600,pw:176,fx:.62,wh:[1600,900]},gospel:{w:1600,pw:156,fx:0,wh:[1600,1171]},
+  matador:{w:1440,pw:160,fx:.3,wh:[1443,975],ins:[4.7,3,4.7,2.2]},trees:{w:1440,pw:198,fx:.5,wh:[930,1350],ins:[3.4,4.9,3.4,4.9]},water:{w:850,pw:102,fx:.5,wh:[994,1488],ins:[2.3,4.5,3,3.3]},light:{w:1440,pw:160,fx:.6,wh:[1459,950],ins:[4.9,3.3,4.7,2.7]},
   vessel:{w:620,pw:100,wh:[826,1162],img:'tower-front'},cup:{w:850,pw:100,wh:[1059,1284],img:'cup-top'}};
  // the foot already stands on the next page's ground: speckletone for a print, white for everything else
- const PAPER=['matador','trees','water','light'],on=id=>PAPER.includes(id);
+ const on=r=>!!(r.s&&(r.s.paper||/risograph/.test(r.s.m)));
  const rise=(r,from)=>{const s=r.s,o=RISE[r.id],back=`<a class="back" href="${HOME}#index">back to the index</a>`;
-  const cls='pgend'+(on(r.id)?' onpaper':'')+(on(r.id)===on(from.id)?'':on(r.id)?' topaper':' towhite');
-  if(!o)return `<div class="${cls}"><div class="nxl"><span class="nx">next:</span>${back}</div><a class="nxp nxw" href="${url(r)}"><span>${esc(r.t)}</span></a></div>`;
+  const cls='pgend'+(on(r)?' onpaper':'')+(on(r)===on(from)?'':on(r)?' topaper':' towhite');
+  if(!o)return `<div class="${cls}"><div class="nxl"><a class="nx" href="${url(r)}" aria-label="next: ${esc(r.t)}">next:</a>${back}</div><a class="nxp nxw" href="${url(r)}" tabindex="-1" aria-hidden="true"><span>${esc(r.t)}</span></a></div>`;
   const imgs=s.imgs||[o.img||s.img],[w,h]=o.wh,[t,rt,b,l]=o.ins||[0,0,0,0],k=100-l-rt,pc=v=>v.toFixed(2)+'%';
   const ar=h*(100-t-b)/(w*k)/(imgs.length>1?imgs.length*1.06:1);
   const pic=n=>`<span><img src="${I(n)}" alt="" width="${w}" height="${h}" loading="lazy" style="width:${pc(1e4/k)};margin:${pc(-t*h/w*100/k)} 0 0 ${pc(-l*100/k)}"></span>`;
