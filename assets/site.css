@@ -268,6 +268,12 @@ footer nav{gap:22px}
 .mat .stage .base{width:100%;aspect-ratio:var(--ar)}
 /* the book and its contact sheet fill one screen together: a spread is .65 as tall as it is wide, two rows of the sheet .186 */
 .k-book .pic{--bw:min(100%,max(480px,calc((100svh - 100px) / .8357)));flex-direction:column;align-items:flex-end;justify-content:flex-start}
+/* a pot from every side at once, standing on one line. a strip under it holds the glaze, close, and the tests */
+.k-pots .mat>.pic{flex-direction:column;align-items:flex-end}
+.pots{display:flex;align-items:flex-end;gap:var(--pgap);width:min(100%,calc(var(--ph)*var(--sum)))}
+.pots img,.mat .pots img{flex:var(--a) 1 0;width:0;height:auto;max-width:none;max-height:none}
+.bits{list-style:none;margin:14px 0 0;padding:0;width:100%;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.mat .bits img{width:100%;height:auto;max-width:none;max-height:none}
 .mat .tri{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4%}
 .mat .tri img{max-height:var(--mh)}
 .mat .words{align-self:stretch;align-items:flex-start;flex-direction:column;justify-content:flex-start;padding:0 0 2vh}
@@ -357,6 +363,8 @@ footer nav{gap:22px}
  .mat .words{padding:2vh 0}
  .mat .tri{grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}
  .cap{margin-top:4px}
+ /* on a phone the two close-ups share a row and the five tests stand under them */
+ .bits{grid-template-columns:repeat(10,minmax(0,1fr));margin-top:10px}.bits li{grid-column:span 2}.bits li:nth-child(-n+2){grid-column:span 5}
  .cap .cb{order:3}
  /* the book: the count and buttons come right under the sheet, ahead of the title */
  .k-book .pic{--bw:100%}
