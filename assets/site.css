@@ -364,7 +364,7 @@ footer nav{gap:22px}
  /* the wall on a phone: the label and green water, then the trees, then the two wide ones */
  .wall{--u:calc(92vw / var(--pw));height:calc(var(--ph) * var(--u) + 2 * var(--pg))}
  .wall .stage{left:calc(var(--px) * var(--u));top:calc(var(--pg) + var(--py) * var(--u))}
- .wl{width:calc((var(--pw) - 10.6) * var(--u))}.wl .pno{font-size:min(64px,calc(3.3 * var(--u)));margin-bottom:calc(.7 * var(--u))}.wl ol{font-size:clamp(12.5px,calc(1.23 * var(--u)),19px)}.wl a{grid-template-columns:1.9em minmax(0,1fr);padding:calc(.62 * var(--u)) 0}
+ .wl{width:calc((var(--pw) - 10.6) * var(--u))}.wl .pno{font-size:min(64px,calc(3.3 * var(--u)));margin-bottom:calc(.7 * var(--u))}.wl ol{font-size:clamp(12.5px,calc(1.23 * var(--u)),19px)}.wl a{grid-template-columns:1.9em minmax(0,1fr) auto;padding:calc(.62 * var(--u)) 0}
  .lately .blocks{grid-template-columns:repeat(3,minmax(0,1fr))}
  footer .big{font-size:clamp(18px,6.9vw,40px);overflow-wrap:anywhere}
 }
