@@ -76,47 +76,48 @@ img{display:block;max-width:100%;height:auto}
 .steps button[aria-pressed="true"]{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:6px}
 .inks{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 12px}.inks span{display:inline-flex;align-items:center}
-/* the book: the real cover, then the pages, turned one leaf at a time */
-.bk9{--span:9;--mh:min(76svh,940px)}.r.bk9 .cap{grid-column:1/span 3}
-.bk{position:relative;width:min(100%,calc(var(--mh) * 1.5385));aspect-ratio:1600/1040;perspective:2800px;cursor:pointer;-webkit-tap-highlight-color:transparent;line-height:0}
-.bk:focus{outline:none}.bk:focus-visible{outline:2px solid var(--ink);outline-offset:6px}
+/* the book: it lies flat, open, and turns one leaf at a time inside its own edges */
+.bk{position:relative;width:var(--bw);aspect-ratio:1600/1040;overflow:hidden;perspective:3400px;cursor:pointer;touch-action:pan-y pinch-zoom;-webkit-tap-highlight-color:transparent;line-height:0}
+.bkb{position:absolute;inset:0;transition:opacity .35s ease}.bk.shut .bkb{opacity:0}
 .pg,.leaf{position:absolute;top:0;bottom:0;width:50%}
 .pl{left:0}.pr{right:0}
-.pg,.fc{overflow:hidden}
-.pg img,.fc img{position:absolute;top:0;left:0;height:100%;width:200%;max-width:none;max-height:none;margin:0;display:block}
-.pg img[data-h=r],.fc img[data-h=r]{left:-100%}.pg img[data-h=p],.fc img[data-h=p]{width:100%}
-.pg img:not([src]),.fc img:not([src]){display:none}
-.pl.on::after,.pr.on::after,.fc::after{content:'';position:absolute;inset:0;pointer-events:none}
+.pg,.fc{overflow:hidden;background:#e6dcc8}
+/* a page holds one picture of the whole spread, twice its own width, and shows its half of it */
+.mat .bk :is(.pg,.fc) img{position:absolute;top:0;left:0;height:100%;width:200%;max-width:none;max-height:none;margin:0;display:block;background-size:100% 100%}
+.mat .bk :is(.pg,.fc) img[data-h=r]{left:-100%}.mat .bk :is(.pg,.fc) img[data-h=p]{width:100%}
+.mat .bk img:not([src]){display:none}
+.pg::after,.fc::after{content:'';position:absolute;inset:0;pointer-events:none}
 .leaf{left:50%;transform-origin:0 50%;transform-style:preserve-3d;display:none}
 .leaf.back{left:0;transform-origin:100% 50%}
 .leaf.go{display:block}
 .fc{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .fc.b{transform:rotateY(180deg)}
 .leaf.turn{transition:transform .8s cubic-bezier(.45,.05,.25,1);transform:rotateY(-180deg)}.leaf.back.turn{transform:rotateY(180deg)}
+/* the gutter: a little shade where the two pages meet */
+.pl::after,.fc.b::after,.leaf.back .fc.f::after{background:linear-gradient(to left,rgba(30,22,12,.24),rgba(30,22,12,.05) 3.5%,rgba(30,22,12,0) 9%)}
+.pr::after,.fc.f::after,.leaf.back .fc.b::after{background:linear-gradient(to right,rgba(30,22,12,.24),rgba(30,22,12,.05) 3.5%,rgba(30,22,12,0) 9%)}
+/* the cover fills the same box as a spread, so nothing moves when the book shuts */
+.mat .bk .bkcov{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;object-position:50% 20%;opacity:0;pointer-events:none;transition:opacity .35s ease}
+.bk.shut .bkcov{opacity:1}
+/* every spread at once: a contact sheet, two rows of seven with even 3px gutters. the open one fades, as if lifted out */
+.bks{list-style:none;margin:3px 0 0;padding:0;width:var(--bw);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.bks button{display:block;width:100%;aspect-ratio:1600/1040;padding:0;border:0;background:none;cursor:pointer;line-height:0}
+.mat .bks img{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;display:block;transition:opacity .2s}
+.bks button:hover img{opacity:.78}.bks button[aria-current] img{opacity:.28}
+.bks button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
 .bkbar{display:flex;align-items:baseline;gap:0 16px;flex-wrap:wrap;margin:10px 0 0}
 .bkbar button{border:0;background:none;padding:6px 0;font:inherit;color:var(--ink);cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
-.bkbar button:disabled{color:var(--rule);cursor:default;text-decoration:none}
-.bkn{color:var(--mute)}
-/* the book as an object: a block of kraft pages, tipped back a little, with a cover board */
-.bk::before{content:'';position:absolute;left:4%;right:4%;bottom:-3.2%;height:9%;background:radial-gradient(50% 50% at 50% 50%,rgba(40,30,20,.20),rgba(40,30,20,0) 72%);pointer-events:none}
-.bk.shut::before{display:none}
-.bkcov{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:100%;max-height:100%;width:auto;height:auto;transition:opacity .35s ease}
-.bk:not(.shut) .bkcov{opacity:0;pointer-events:none}
-.bkb{transition:opacity .35s ease}.bk.shut .bkb{opacity:0}
-.bkb{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(7deg);transform-origin:50% 100%}
-.pg.on,.fc{background:#d8c3a2;border-radius:1px}
-.pl.on::after{background:linear-gradient(to left,rgba(40,28,14,.26),rgba(40,28,14,.06) 4%,rgba(255,250,240,.07) 10%,rgba(255,250,240,0) 22%,rgba(40,28,14,0) 86%,rgba(40,28,14,.07))}
-.pr.on::after,.fc.f::after{background:linear-gradient(to right,rgba(40,28,14,.26),rgba(40,28,14,.06) 4%,rgba(255,250,240,.07) 10%,rgba(255,250,240,0) 22%,rgba(40,28,14,0) 86%,rgba(40,28,14,.07))}
-.fc.b::after,.leaf.back .fc.f::after{background:linear-gradient(to left,rgba(40,28,14,.26),rgba(40,28,14,.06) 4%,rgba(255,250,240,.07) 10%,rgba(255,250,240,0) 22%,rgba(40,28,14,0) 86%,rgba(40,28,14,.07))}
-.leaf.back .fc.b::after{background:linear-gradient(to right,rgba(40,28,14,.26),rgba(40,28,14,.06) 4%,rgba(255,250,240,.07) 10%,rgba(255,250,240,0) 22%,rgba(40,28,14,0) 86%,rgba(40,28,14,.07))}
-.pr.on.cov::after,.fc.cov::after{background:linear-gradient(to right,rgba(0,0,0,.18),rgba(0,0,0,0) 3%,rgba(0,0,0,0) 5.2%,rgba(0,0,0,.16) 5.6%,rgba(255,255,255,.16) 6.2%,rgba(255,255,255,0) 7.4%,rgba(0,0,0,0) 90%,rgba(0,0,0,.06))}
+.bkbar button[aria-disabled=true]{color:#a0a0a0;cursor:default;text-decoration:none}
+/* the count keeps one width and the caption comes last, on its own line, so nothing moves under the pointer */
+.bkn{color:var(--mute);min-width:7ch}
+.bkbar .cp{flex:1 0 100%;min-height:3.1em;color:var(--mute)}
 .fc::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:#2a1d10;opacity:0}
 .leaf.turn .fc.f::before{animation:shadeA .75s ease-in}
 .leaf.turn .fc.b::before{animation:shadeB .75s ease-out}
 @keyframes shadeA{0%{opacity:0}100%{opacity:.22}}
 @keyframes shadeB{0%{opacity:.22}100%{opacity:0}}
 /* end matter */
-.end{margin-top:clamp(112px,18vh,220px);padding-top:14px;border-top:1px solid var(--ink)}
+.end{scroll-margin-top:58px;margin-top:clamp(112px,18vh,220px);padding-top:14px;border-top:1px solid var(--ink)}
 .end h2{font-size:var(--display);font-weight:500;font-variation-settings:'wdth' 112;letter-spacing:-.035em;margin:0 0 clamp(28px,5vh,56px);line-height:.95}
 .before{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gap)}
 .before h2{grid-column:1/span 4}.before .cols{padding-top:.6em}.before .cols{grid-column:5/-1;font-size:clamp(17px,1.25vw,19px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px var(--gap)}
@@ -183,6 +184,29 @@ footer{display:flex;gap:8px 22px;flex-wrap:wrap}
 .pgb.solo .pgt p{font-size:clamp(20px,1.7vw,24px);line-height:1.35;max-width:26em}
 .pgend{display:flex;justify-content:space-between;align-items:baseline;gap:16px 40px;flex-wrap:wrap;border-top:1px solid var(--ink);margin-top:clamp(96px,16vh,180px);padding:16px 0 56px}
 .pgend .nx{font-size:var(--title);font-weight:500;font-variation-settings:'wdth' 106;letter-spacing:-.02em;text-decoration:none}
+/* on a computer the page ends another way: the next work comes up over the bottom edge of the window, and the page stops in the middle of it.
+   only there. phones, tablets and narrow windows keep the two links above.
+   nothing here may take a transform, an opacity or a z-index, or the prints stop multiplying into the paper */
+.rise{display:none}
+@media(min-width:821px) and (pointer:fine){
+ .pgend{display:none}
+ #pg{display:flex;flex-direction:column;min-height:100svh}
+ .rise{display:block;position:relative;margin-top:auto;padding-top:clamp(112px,19svh,220px)}
+ .nxl{display:flex;justify-content:space-between;align-items:baseline;gap:4px 20px;padding-bottom:18px}
+ .nxl .nx{flex:1;font-size:var(--title);font-weight:500;font-variation-settings:'wdth' 106;letter-spacing:-.02em;line-height:1.15;text-decoration:none;text-wrap:balance}
+ .nxl .back{flex:none}
+ .nxp{display:block;overflow:hidden;color:inherit;text-decoration:none;height:min(56svh,620px,calc(min(92vw,var(--w))*var(--ar)*.84))}
+ .nxi{display:block;position:relative;top:24px;width:min(100%,var(--w));margin:0 auto;transition:top .6s cubic-bezier(.2,.8,.2,1)}
+ .nxi>span{display:block;overflow:hidden}.nxi img{max-width:none;height:auto}
+ .nx3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3%}
+ /* a work with no picture: the title itself comes up, its last line cut by the edge */
+ .nxw{height:auto}.nxw span{display:block;position:relative;top:0;font-size:min(10.6vw,168px,28svh);overflow-wrap:anywhere;font-weight:500;font-variation-settings:'wdth' 112;letter-spacing:-.045em;line-height:.93;margin-bottom:-.3em;text-wrap:balance;transition:top .6s cubic-bezier(.2,.8,.2,1)}
+ .nxp:hover .nxi{top:0}.nxw:hover span{top:-.05em}.nxw:hover{color:var(--ink)}
+ /* it stands on the next page's ground: the sheet fades in under a print, and fades out to white under a pot. it starts no higher than the bar's lower edge, so no line shows there in a short window */
+ .onpaper .nxi img{mix-blend-mode:multiply}
+ .topaper::before,.towhite::before{content:'';position:absolute;z-index:-1;bottom:0;height:min(100%,calc(100svh - 58px));left:calc(50% - 50vw);width:100vw;pointer-events:none;--f:linear-gradient(transparent,#000 clamp(96px,17svh,200px));-webkit-mask-image:var(--f);mask-image:var(--f)}
+ .topaper::before{opacity:.5;background:#f6f1e6 url(../img/speckle.png) 0 0/512px 512px}.towhite::before{background:var(--bg)}
+}
 /* on a computer: the cover film fills the first screen, lately is an even grid, the bar carries a running head */
 @media(min-width:821px){
  header .m,.pgbar .m{font-size:13px}nav{gap:24px}
@@ -239,9 +263,19 @@ footer nav{gap:22px}
 .obj .mat{background:none}
 .mat>.pic{display:flex;justify-content:flex-end;align-items:flex-start;width:100%;min-height:0}
 .mat .pic img{max-height:var(--mh);max-width:100%;width:auto}
+/* a plate's picture takes its size from its shape (--ar), so the page is its full length before anything loads */
+.mat .stage{display:block;width:min(100%,calc(var(--mh)*var(--ar)))}
+.mat .stage .base{width:100%;aspect-ratio:var(--ar)}
+/* the book and its contact sheet fill one screen together: a spread is .65 as tall as it is wide, two rows of the sheet .186 */
+.k-book .pic{--bw:min(100%,max(480px,calc((100svh - 100px) / .8357)));flex-direction:column;align-items:flex-end;justify-content:flex-start}
+/* a pot from every side at once, standing on one line. a strip under it holds the glaze, close, and the tests */
+.k-pots .mat>.pic{flex-direction:column;align-items:flex-end}
+.pots{display:flex;align-items:flex-end;gap:var(--pgap);width:min(100%,calc(var(--ph)*var(--sum)))}
+.pots img,.mat .pots img{flex:var(--a) 1 0;width:0;height:auto;max-width:none;max-height:none}
+.bits{list-style:none;margin:14px 0 0;padding:0;width:100%;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.mat .bits img{width:100%;height:auto;max-width:none;max-height:none}
 .mat .tri{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4%}
 .mat .tri img{max-height:var(--mh)}
-.mat .bk{width:min(100%,calc(var(--mh) * 1.5385))}
 .mat .words{align-self:stretch;align-items:flex-start;flex-direction:column;justify-content:flex-start;padding:0 0 2vh}
 .mat .words q{font-size:clamp(48px,6.4vw,112px)}
 .mat .eq{width:100%;padding:0 2%}
@@ -251,12 +285,26 @@ footer nav{gap:22px}
 .cap .ca>.m{margin:8px 0 18px}
 .cap .cc{order:2;margin:0 0 18px}.cap .cc p{font-size:15px;line-height:1.45}
 .cap .cb{order:3}.cap .cb .acts{display:flex;flex-wrap:wrap;gap:6px 18px}
-.mat .bk .bkcov{left:auto;right:0;top:0;transform:none;max-height:100%}
 
 .cap .cb .acts{margin-top:0}.cap .cb .inks{margin:0 0 6px}
 .cap .cb .inks{flex-direction:column;align-items:flex-start;gap:2px}
 .cap .cc p{margin:0 0 .6em;max-width:32em}
-.cap .bkbar{margin:0 0 4px}
+.cap .bkbar{margin:8px 0 0}
+/* the wall: six prints at their sizes next to each other, all in one window. --u is one inch.
+   the scans keep their white margins, gone into the paper by multiply, so neighbours overlap there and the pencil signatures show. nothing here may isolate a print from the paper */
+.wall{--u:min(calc(min(92vw,1440px) / var(--ww)),max(calc((100svh - 130px) / var(--wh)),17px));position:relative;z-index:0;height:calc(var(--wh) * var(--u) + 2 * var(--pg) + var(--push,0px));padding-top:var(--pg)}
+.wall>.plate{display:block;position:static;height:0;padding:0;scroll-margin-top:calc(90px - clamp(0px,var(--wh) * var(--u) + var(--push,0px) + 130px - 100svh,var(--ty) * var(--u) + var(--uy) * var(--push,0px)))}.wall>.plate::before,.wall>.plate>:is(.pno,.cap){display:none}
+.wall :is(.mat,.pic,.tri){display:contents}
+.wall .stage{position:absolute;margin:0;left:calc(100% - (var(--ww) - var(--x)) * var(--u));top:calc(var(--pg) + var(--y) * var(--u) + var(--uy) * var(--push,0px));width:calc(var(--w) * var(--u))}
+.wall .stage .base{display:block;width:100%;height:auto;max-width:none;max-height:none}
+.go{position:absolute;inset:3.5% 4%}
+.wl{position:absolute;z-index:1;left:0;top:var(--pg);width:calc(100% - (var(--ww) - 9.68) * var(--u));container-type:inline-size}
+.wl .pno{margin:0 0 clamp(12px,2vh,24px)}
+.wl ol{list-style:none;margin:0;padding:0;font-size:clamp(13px,calc(.62 * var(--u)),18px);line-height:1.3;font-weight:500;font-variation-settings:'wdth' 106;letter-spacing:-.01em}
+.wl a{display:grid;grid-template-columns:2em minmax(0,1fr) auto;align-items:baseline;padding:2px 0;text-decoration:none}
+.wl h3{margin:0;font:inherit;font-variation-settings:inherit;letter-spacing:inherit}
+.wl .tt{overflow-wrap:anywhere}.wl a:hover{color:var(--ink)}.wl a:is(.on,:hover) .tt{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.wl .sz{display:none}@container (min-width:330px){.wl .sz{display:block}}
 /* lately: a contact sheet. even 3px gutters both ways, square cells, pictures clean.
    the title and date come up on hover; on a phone (no hover) they sit on a dark fade at the foot of each cell */
 .lately .lhead{align-items:flex-end;margin-bottom:14px}
@@ -310,13 +358,26 @@ footer nav{gap:22px}
  .plate{grid-template-rows:none}
  .pno{grid-column:1/-1;grid-row:auto;font-size:40px;margin:0}
  .mat,.cap{grid-column:1/-1;grid-row:auto}
- .mat{align-items:flex-start}.mat>.pic{justify-content:flex-start}.mat .bk .bkcov{right:auto;left:0}
+ .mat{align-items:flex-start}.mat>.pic{justify-content:flex-start}
  .mat{--mat:62svh}
  .mat .words{padding:2vh 0}
  .mat .tri{grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}
  .cap{margin-top:4px}
+ /* on a phone the two close-ups share a row and the five tests stand under them */
+ .bits{grid-template-columns:repeat(10,minmax(0,1fr));margin-top:10px}.bits li{grid-column:span 2}.bits li:nth-child(-n+2){grid-column:span 5}
  .cap .cb{order:3}
+ /* the book: the count and buttons come right under the sheet, ahead of the title */
+ .k-book .pic{--bw:100%}
+ .k-book .cap,.k-book .cb{display:contents}.k-book .mat{order:1}.k-book .bkbar{order:2;margin:0}.k-book .ca{order:3}.k-book .cap .cc{order:4;margin:0}.k-book .acts{order:5}
+ .k-book :is(.bkbar,.ca,.cc,.acts){grid-column:1/-1}.k-book .cap .ca>.m{margin-bottom:0}.bkbar .cp{min-height:1.55em}
  .lately .blocks{grid-template-columns:repeat(3,minmax(0,1fr))}
- footer .big{font-size:clamp(22px,7.4vw,40px);overflow-wrap:anywhere}
+ footer .big{font-size:clamp(18px,6.9vw,40px);overflow-wrap:anywhere}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.fade{opacity:1;transform:none;transition:none}.stage .base,.sh,.stage .mov,.leaf.turn{transition:none}.leaf.turn .fc::before{animation:none}}
+/* the wall on an upright phone: the label and green water, then the trees, then the two wide ones */
+@media(max-width:820px) and (orientation:portrait){
+ .wall{--u:calc(92vw / var(--pw));height:calc(var(--ph) * var(--u) + 2 * var(--pg) + var(--push,0px))}
+ .wall>.plate{scroll-margin-top:calc(90px - clamp(0px,var(--ph) * var(--u) + var(--push,0px) + 130px - 100svh,var(--tp) * var(--u) + var(--up) * var(--push,0px)))}
+ .wall .stage{left:calc(var(--px) * var(--u));top:calc(var(--pg) + var(--py) * var(--u) + var(--up) * var(--push,0px))}
+ .wl{width:calc((var(--pw) - 10.6) * var(--u))}.wl .pno{font-size:min(64px,calc(3.3 * var(--u)));margin-bottom:calc(.7 * var(--u))}.wl ol{font-size:clamp(12.5px,calc(1.23 * var(--u)),19px)}.wl a{grid-template-columns:1.9em minmax(0,1fr) auto;padding:calc(.62 * var(--u)) 0}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.fade{opacity:1;transform:none;transition:none}.stage .base,.sh,.stage .mov,.leaf.turn{transition:none}.leaf.turn .fc::before{animation:none}.nxi,.nxw span{transition:none}}
