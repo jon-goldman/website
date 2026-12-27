@@ -3,18 +3,38 @@
 const no=id=>{const n=ix.findIndex(r=>r.id===id);return n<0?'':String(n+1).padStart(2,'0')};
 // each work is a plate in a catalogue: its number, the work on a grey mat, then a label in three columns
 // (title and facts | inks and what you can do | what it is)
-const cap=s=>`<div class="cap"><div class="ca"><h3>${esc(s.t)}</h3><div class="m">${esc(s.m)}</div></div><div class="cb">${s.inks?`<div class="inks m">${s.inks.map(n=>`<span>${dot(n)}${esc(n)}</span>`).join('')}</div>`:''}${s.pages?`<div class="bkbar m" role="group" aria-label="turn the pages"><button type="button" data-d="-1" disabled>back</button><span class="bkn" aria-live="polite">cover</span><button type="button" data-d="1">open</button></div>`:''}<div class="acts">${s.make?`<button class="open" type="button" aria-expanded="false" data-make="${s.id}">${s.makeLabel||'more views'}</button>`:''}<a href="work/${s.id}/">full page</a>${s.link?`<a href="${s.link[0]}">${esc(s.link[1])}</a>`:''}</div></div><div class="cc">${s.p.map(x=>`<p>${x}</p>`).join('')}</div></div>`;
+const cap=s=>`<div class="cap"><div class="ca"><h3>${esc(s.t)}</h3><div class="m">${esc(s.m)}</div></div><div class="cb">${s.inks?`<div class="inks m">${s.inks.map(n=>`<span>${dot(n)}${esc(n)}</span>`).join('')}</div>`:''}<div class="acts">${s.make&&s.kind!=='pots'?`<button class="open" type="button" aria-expanded="false" data-make="${s.id}">${s.makeLabel||'more views'}</button>`:''}<a href="work/${s.id}/">full page</a>${s.link?`<a href="${s.link[0]}">${esc(s.link[1])}</a>`:''}</div>${s.pages?`<div class="bkbar m" role="group" aria-label="turn the pages"><button type="button" data-d="-1">back</button><span class="bkn"></span><button type="button" data-d="1">turn</button><span class="cp" aria-live="polite"></span></div>`:''}</div><div class="cc">${s.p.map(x=>`<p>${x}</p>`).join('')}</div></div>`;
+// the shape of a picture, so its place is held before it loads
+const ar=wh=>`style="--ar:${(wh[0]/wh[1]).toFixed(4)}"`;
 const art=s=>{
- if(s.kind==='book')return `<div class="pic"><div class="bk shut" tabindex="0" role="group" aria-roledescription="book" aria-label="${esc(s.t)}, cover"><img class="bkcov" src="${I(s.img)}" alt="${esc(s.alt)}"><div class="bkb"><div class="pg pl"><img alt=""></div><div class="pg pr"><img alt=""></div><div class="leaf" aria-hidden="true"><div class="fc f"><img alt=""></div><div class="fc b"><img alt=""></div></div></div></div></div>`;
+ if(s.kind==='book'){const f=[['cover','the cover'],...s.pages];return `<div class="pic"><div class="bk" role="group" aria-roledescription="book"><img class="bkcov" alt="${esc(s.alt)}"><div class="bkb"><div class="pg pl"><img alt="" loading="lazy"></div><div class="pg pr"><img alt="" loading="lazy"></div><div class="leaf" aria-hidden="true"><div class="fc f"><img alt=""></div><div class="fc b"><img alt=""></div></div></div></div><ol class="bks" aria-label="every spread">${f.map(([n,c],i)=>`<li><button type="button" data-n="${i}" tabindex="-1" aria-label="${esc((i?i+', ':'')+c)}" title="${esc(c)}"><img src="${I('book-s-'+n)}" alt="" width="480" height="312" loading="lazy"></button></li>`).join('')}</ol></div>`}
+ if(s.kind==='pots')return `<div class="pic">${POTS(s)}${s.make?`<ol class="bits">${s.make.map(([n,c])=>`<li><img src="${I(n+'-s')}" alt="${esc(c)}" width="480" height="480" loading="lazy"></li>`).join('')}</ol>`:''}</div>`;
  if(s.kind==='words')return `<div class="pic words"><q>${s.line}</q><span class="m">${esc(s.sub)}</span></div>`;
- if(s.kind==='tri')return `<div class="pic"><div class="tri">${s.imgs.map((n,i)=>`<div class="stage"><img class="base" src="${I(n)}" alt="${esc(s.alts[i])}" loading="lazy"></div>`).join('')}</div></div>`;
- return `<div class="pic"><div class="stage"><img class="base" src="${I(s.img)}" alt="${esc(s.alt)}" loading="lazy">${s.loop&&!s.loopOnCover?`<video class="mov" ${s.scrub?'data-scrub data-src':'src'}="img/${s.loop}.mp4" muted ${s.scrub?'':'loop '}playsinline preload="none" aria-hidden="true"></video>`:''}</div></div>`;
+ if(s.kind==='tri')return `<div class="pic"><div class="tri">${s.imgs.map((n,i)=>`<div class="stage" ${ar(s.wh[i])}><img class="base" src="${I(n)}" alt="${esc(s.alts[i])}" loading="lazy"></div>`).join('')}</div></div>`;
+ return `<div class="pic"><div class="stage" ${ar(s.wh)}><img class="base" src="${I(s.img)}" alt="${esc(s.alt)}" loading="lazy">${s.loop&&!s.loopOnCover?`<video class="mov" ${s.scrub?'data-scrub data-src':'src'}="img/${s.loop}.mp4" muted ${s.scrub?'':'loop '}playsinline preload="none" aria-hidden="true"></video>`:''}</div></div>`;
 };
 // how big the work sits on its mat. prints keep their true size against each other (green water, the tallest, is the biggest)
 const K={xl:.84,lg:.74,md:.62,sm:.5,wd7:.62,bk9:.8};
 const k=s=>s.h?s.h/TALL*.84:s.kind==='tri'?.66:K[s.size]||.74;
 const obj=s=>/ceramics/.test(s.m),riso=s=>/risograph/.test(s.m);
-document.getElementById('work').innerHTML=S.map(s=>`<section class="plate fade k-${s.kind}${obj(s)?' obj':''}${s.paper||riso(s)?' spk':''}" id="${s.id}" aria-label="${esc(s.t)}" style="--k:${k(s).toFixed(3)}"><div class="pno" aria-hidden="true">${no(s.id)}</div><div class="mat">${art(s)}</div>${cap(s)}</section>`).join('');
+const plate=s=>`<section class="plate fade k-${s.kind}${obj(s)?' obj':''}${s.paper||riso(s)?' spk':''}" id="${s.id}" aria-label="${esc(s.t)}" style="--k:${k(s).toFixed(3)}"><div class="pno" aria-hidden="true">${no(s.id)}</div><div class="mat">${art(s)}</div>${cap(s)}</section>`;
+// the prints, one after another in S, share a wall: on a computer they hang together under one label, and each is a way in to its page
+const hung=S.filter(s=>WALL.at[s.id]),size=s=>(s.m.match(/[\d.]+ × [\d.]+ in/)||[''])[0];
+const wall=`<div class="wall spk fade" style="--ww:${WALL.wide[0]};--wh:${WALL.wide[1]};--pw:${WALL.phone[0]};--ph:${WALL.phone[1]}"><div class="wl"><div class="pno" aria-hidden="true">${no(hung[0].id)}–${no(hung[hung.length-1].id)}</div><ol>${hung.map(s=>`<li><h3><a href="work/${s.id}/" data-p="${s.id}"><span class="m">${no(s.id)}</span><span class="tt">${esc(s.t)}</span><span class="m sz">${size(s)}</span></a></h3></li>`).join('')}</ol></div>${hung.map(plate).join('')}</div>`;
+document.getElementById('work').innerHTML=S.map(s=>s===hung[0]?wall:hung.includes(s)?'':plate(s)).join('');
+// the scans keep their white margins, so each sheet is set back by its own to land the ink where WALL says. --under marks the prints that hang below the label, wide and on a phone.
+// each plate keeps its top (--ty, --tp), so a link to it scrolls on down when the wall is taller than the window
+hung.forEach(s=>{const sec=document.getElementById(s.id),at=WALL.at[s.id];sec.style.cssText+=`;--ty:${at[0][1][1]};--tp:${at[0][2][1]};--uy:${+(s.id==='water')};--up:${+(s.id!=='water')}`;
+ sec.querySelectorAll('.stage').forEach((g,i)=>{const [w,a,b,[W,H],[t,r,,l]]=at[i],q=w*100/(100-l-r),dx=q*l/100,dy=q*H/W*t/100,v=n=>n.toFixed(3);
+  g.style.cssText+=`;--w:${v(q)};--x:${v(a[0]-dx)};--y:${v(a[1]-dy)};--px:${v(b[0]-dx)};--py:${v(b[1]-dy)}`;
+  g.insertAdjacentHTML('beforeend',`<a class="go" href="work/${s.id}/" data-p="${s.id}" tabindex="-1" aria-hidden="true"></a>`)})});
+{const w=document.querySelector('.wall'),wl=w.querySelector('.wl'),ph=matchMedia('(max-width:820px) and (orientation:portrait)');
+ // point at a print and its title is underlined
+ const mark=id=>w.querySelectorAll('.wl a').forEach(a=>a.classList.toggle('on',a.dataset.p===id));
+ w.addEventListener('mouseover',e=>{const a=e.target.closest('[data-p]');mark(a&&a.dataset.p)});w.addEventListener('mouseleave',()=>mark());addEventListener('pagehide',()=>mark());
+ // the label has a hole to stand in, above green water or above the trees. when its text is set larger than that, the prints under it move down
+ const g=w.querySelector('.stage'),fit=()=>{const u=g.offsetWidth/g.style.getPropertyValue('--w'),hole=(ph.matches?WALL.at.trees[0][2][1]:WALL.at.water[0][1][1])*u;w.style.setProperty('--push',Math.max(0,Math.ceil(wl.offsetHeight+8-hole))+'px')};
+ fit();if('ResizeObserver' in window){const o=new ResizeObserver(fit);o.observe(wl);o.observe(w)}}
 // the contents on the title page: every plate, by number
 {const t=document.getElementById('toc');if(t)t.innerHTML=ix.map((r,i)=>`<li${r.s?'':' class="np"'}><a href="${r.s?'#'+r.id:'work/'+r.id+'/'}"><span class="m">${r.s?'pl.':'no.'} ${String(i+1).padStart(2,'0')}</span><span>${esc(r.t)}</span><span class="m">${esc(r.y)}</span></a></li>`).join('')}
 // robin hood comes right after the thesis, which names it
@@ -35,7 +55,7 @@ function buildEq(s,sec){let eq=sec.querySelector('.eq');if(eq)return eq;eq=docum
  const n=rows[0].p.length;eq.style.gridTemplateColumns=Array(n).fill('minmax(0,1fr)').join(' auto ')+' auto minmax(0,1fr)';
  eq.innerHTML=rows.map(r=>eqRow(r.p.map(m=>m[0]),r.img,r.p.map(inkOf))).join('');
  sec.querySelector('.pic').after(eq);return eq}
-const swap=(img,src)=>{if(img.getAttribute('src')===src)return;img.style.opacity=0;setTimeout(()=>{img.src=src;(img.decode?img.decode():Promise.resolve()).catch(()=>{}).then(()=>img.style.opacity=1)},still?0:200)};
+const swap=(img,src)=>{if(img.getAttribute('src')===src)return;img.style.opacity=0;setTimeout(()=>{img.src=src;(img.decode?img.decode():Promise.resolve()).catch(()=>{}).then(()=>{if(img.naturalWidth)img.parentNode.style.setProperty('--ar',(img.naturalWidth/img.naturalHeight).toFixed(4));img.style.opacity=1})},still?0:200)};
 const inkOf=m=>m[1].split(' · ').pop();
 function build3d(stage,layers,ins){
  let st=stage.querySelector('.s3');if(st)return st;
@@ -86,36 +106,50 @@ document.getElementById('work').addEventListener('click',e=>{
   const n=(cur+(ev.key==='ArrowRight'?1:-1)+steps.length)%steps.length;bar.children[n].focus()});
  if(!print)pick(steps.length>1?1:0);
 });
-// the book turns one leaf at a time: the cover, the opening note, then each spread
+// the book lies open with every spread on a contact sheet under it. a spread turns one leaf at a time, or jumps to the one you pick.
+// it rests on s.open; the first cell is the cover
 document.querySelectorAll('.bk').forEach(bk=>{
- const sec=bk.closest('section'),s=S.find(x=>x.id===sec.id),bar=sec.querySelector('.bkbar'),[prev,next]=bar.querySelectorAll('button'),num=bar.querySelector('.bkn');
- const pl=bk.querySelector('.pl'),pr=bk.querySelector('.pr'),leaf=bk.querySelector('.leaf'),ff=leaf.querySelector('.f'),fb=leaf.querySelector('.b');
- const P=n=>({src:I('book-'+n),h:'p'});
- const st=[{L:null,R:null},{L:{src:I('book-paper'),h:'p'},R:P(s.pages[0][0]),c:s.pages[0][1]},...s.pages.slice(1).map(([n,c])=>({L:{src:I('book-'+n),h:'l'},R:{src:I('book-'+n),h:'r'},c}))];
- const last=st.length-1;let cur=0,busy=false,pend=0;
- const put=(el,f)=>{const im=el.querySelector('img');el.classList.toggle('on',!!f);el.classList.toggle('cov',!!(f&&f.cov));
-  if(f&&f.src){if(im.getAttribute('src')!==f.src)im.src=f.src;im.dataset.h=f.h;im.alt=f.alt||''}else{im.removeAttribute('src');im.alt=''}};
- const load=f=>new Promise(r=>{if(!f||!f.src)return r();const i=new Image();i.onload=i.onerror=()=>r();i.src=f.src;if(i.complete)r()});
- const ready=b=>Promise.race([Promise.all([load(b.L),load(b.R)]),new Promise(r=>setTimeout(r,700))]);
- // thickness: the page block shows as stacked edges, more on the left as you read; the cover board edge in ochre
- const T=9,KR=['#c9b08c','#dcc8a8'];
- const edge=(n,dir,board)=>{const a=[];for(let i=1;i<=n;i++)a.push(`${(dir*i*.55).toFixed(2)}px ${(i*.6).toFixed(2)}px 0 ${i===n&&board?board:KR[i%2]}`);a.push(`${dir*n*.3}px ${n*.6+14}px 22px -14px rgba(40,28,14,.42)`);return a.join(',')};
- const thick=()=>{const l=cur===0?0:Math.round(T*cur/last),r=cur===0?T:T-l;
-  pl.style.boxShadow=cur===0?'':edge(Math.max(1,l),-1,'#a88a66');pr.style.boxShadow=cur===0?'':edge(Math.max(1,r),1,'#a88a66');bk.classList.toggle('shut',cur===0)};
- const label=()=>{prev.disabled=cur===0;thick();next.textContent=cur===0?'open':cur===last?'close':'turn';
-  num.textContent=cur===0?'cover':cur+' / '+last+' · '+st[cur].c;bk.setAttribute('aria-label',s.t+', '+(cur===0?'cover':'page '+cur+' of '+last+': '+st[cur].c))};
- const done=()=>{busy=false;if(pend){const d=pend;pend=0;step(d)}};
- const go=n=>{if(n===cur||n<0||n>last)return;const a=st[cur],b=st[n],fwd=n>cur;busy=true;cur=n;label();
-  ready(b).then(()=>{
-   if(still||a===st[0]||b===st[0]){if(b!==st[0]){put(pl,b.L);put(pr,b.R)}setTimeout(done,still?0:360);return}
+ const sec=bk.closest('section'),s=S.find(x=>x.id===sec.id),bar=sec.querySelector('.bkbar'),[prev,next]=bar.querySelectorAll('button'),num=bar.querySelector('.bkn'),cp=bar.querySelector('.cp');
+ const cov=bk.querySelector('.bkcov'),pl=bk.querySelector('.pl'),pr=bk.querySelector('.pr'),leaf=bk.querySelector('.leaf'),ff=leaf.querySelector('.f'),fb=leaf.querySelector('.b'),sheet=sec.querySelector('.bks'),cells=[...sheet.querySelectorAll('button')];
+ // each state is a left and a right page. a spread is one picture, and each page shows its half of it (h: l, r, or p for a page of its own)
+ const half=(n,h)=>({src:I('book-'+n),h,s:h==='p'?'':I('book-s-'+n)});
+ const st=[{},{L:half('paper','p'),R:half(s.pages[0][0],'p'),c:s.pages[0][1]},...s.pages.slice(1).map(([n,c])=>({L:half(n,'l'),R:half(n,'r'),c}))];
+ const last=st.length-1;let cur=Math.max(1,s.pages.findIndex(p=>p[0]===s.open)+1),busy=false,want=null;
+ // the small picture sits behind the big one until it has loaded
+ const put=(el,f)=>{const im=el.querySelector('img');if(im.getAttribute('src')!==f.src){im.style.backgroundImage=f.s?`url(${f.s})`:'';im.src=f.src}im.dataset.h=f.h};
+ const load=src=>new Promise(r=>{const i=new Image();i.onload=i.onerror=()=>r();i.src=src});
+ const get=n=>n?Promise.all([load(st[n].L.src),load(st[n].R.src)]):load(I(s.img));
+ // the count, the caption and the sheet always name where you are going, so fast clicks show at once
+ const at=()=>want??cur;
+ const label=()=>{const n=at(),off=n===0;num.textContent=n?n+' / '+last:'cover';cp.textContent=n?st[n].c:'';prev.setAttribute('aria-disabled',off);next.textContent=off?'open':n===last?'close':'turn';
+  cells.forEach((b,i)=>{b.tabIndex=i===n?0:-1;if(i===n)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});
+  bk.setAttribute('aria-label',s.t+', '+(n?'spread '+n+' of '+last+': '+st[n].c:'the cover'))};
+ const done=()=>{busy=false;if(cur<last)get(cur+1);if(want!==null){const n=want;want=null;go(n)}};
+ let opened=0;
+ function go(n){if(busy){want=n;label();return}if(n===cur){label();return}const a=st[cur],b=st[n],fwd=n>cur;busy=true;if(!cur)opened=performance.now();cur=n;label();
+  if(!n&&!cov.getAttribute('src'))cov.src=I(s.img);
+  Promise.race([get(n),new Promise(r=>setTimeout(r,700))]).then(()=>{
+   if(still||!a.L||!b.L){if(b.L){put(pl,b.L);put(pr,b.R)}bk.classList.toggle('shut',!n);setTimeout(done,still?0:360);return}
    if(fwd){put(pr,b.R);put(ff,a.R);put(fb,b.L);leaf.className='leaf go'}else{put(pl,b.L);put(ff,a.L);put(fb,b.R);leaf.className='leaf go back'}
    leaf.offsetWidth;leaf.classList.add('turn');
-   setTimeout(()=>{if(fwd)put(pl,b.L);else put(pr,b.R);leaf.className='leaf';const c=st[n+1];c&&load(c.R);done()},760)})};
- function step(d){if(busy){pend=d;return}go(cur===last&&d>0?0:cur+d)}
+   setTimeout(()=>{if(fwd)put(pl,b.L);else put(pr,b.R);leaf.className='leaf';done()},820)})}
+ // past the last spread the book shuts, but only on a fresh press: fast clicks and a held key stop at the end
+ const step=(d,fresh=true)=>{const n=at()+d;if(n<0)return;if(n<=last)go(n);else if(fresh&&!busy)go(0)};
  bar.addEventListener('click',e=>{const x=e.target.closest('button');if(x)step(+x.dataset.d)});
- bk.addEventListener('click',e=>{const q=bk.getBoundingClientRect();step(cur>0&&e.clientX<q.left+q.width/2?-1:1)});
- bk.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '){e.preventDefault();step(1)}else if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}});
- label();
+ // click a page to turn it, or swipe. a double click on the cover only opens it
+ let x0=null,swiped=false;
+ bk.addEventListener('pointerdown',e=>{x0=e.pointerType==='mouse'?null:e.clientX;swiped=false});
+ bk.addEventListener('pointercancel',()=>{x0=null});
+ bk.addEventListener('pointerup',e=>{if(x0===null)return;const d=e.clientX-x0;x0=null;if(Math.abs(d)>40){swiped=true;step(d<0?1:-1)}});
+ bk.addEventListener('click',e=>{if(swiped){swiped=false;return}if(performance.now()-opened<450)return;const q=bk.getBoundingClientRect();
+  step(at()>0&&e.clientX<q.left+q.width/2?-1:1);cells[at()].focus({preventScroll:true})});
+ // the sheet is one tab stop. left and right turn the pages from anywhere on the plate; up and down change rows on the sheet
+ sheet.addEventListener('click',e=>{const x=e.target.closest('button');if(x)go(+x.dataset.n)});
+ sec.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;const on=sheet.contains(e.target),d={ArrowRight:1,ArrowLeft:-1}[e.key],r=on&&{ArrowDown:7,ArrowUp:-7}[e.key];if(!d&&!r)return;e.preventDefault();
+  if(d)step(d,!e.repeat);else if(at()+r>=0&&at()+r<=last)go(at()+r);if(on)cells[at()].focus({preventScroll:true})});
+ cells.forEach((b,i)=>b.addEventListener('pointerenter',()=>get(i)));
+ sec.addEventListener('pointerenter',()=>get(Math.min(last,cur+1)),{once:true});
+ put(pl,st[cur].L);put(pr,st[cur].R);label();
 });
 // the film loops on its own, a touch faster than it was shot
 const RATE=1.2;
@@ -165,8 +199,8 @@ rowsEl.innerHTML=ix.map((r,i)=>{const inner=`<span class="m">${String(i+1).padSt
 const peek=n=>{const r=ix[n];if(!r||!(r.pic||r.line)){pv.classList.remove('on');return}
   pv.innerHTML=r.pic?`<img src="${I(r.pic)}" alt="">`:`<q>${r.line}</q>`;pv.offsetWidth;pv.classList.add('on')};
 // running head: on a computer the bar names the work you are on, like the running head of a printed book
-{const rh=document.getElementById('rh'),secs=[...document.querySelectorAll('#work>section,main~section.end')];let q=0;
- const name=sec=>{const n=ix.findIndex(r=>r.id===sec.id);return n>=0?String(n+1).padStart(2,'0')+' · '+ix[n].t:(sec.querySelector('h2')||{}).textContent||''};
+{const rh=document.getElementById('rh'),secs=[...document.querySelectorAll('#work>*,main~section.end')];let q=0;
+ const name=sec=>{if(sec.classList.contains('wall'))return sec.querySelector('.wl .pno').textContent+' · prints';const n=ix.findIndex(r=>r.id===sec.id);return n>=0?String(n+1).padStart(2,'0')+' · '+ix[n].t:(sec.querySelector('h2')||{}).textContent||''};
  const run=()=>{q=0;const y=innerHeight*.45;let cur=null;for(const s of secs){const r=s.getBoundingClientRect();if(r.top<=y&&r.bottom>y){cur=s;break}}
   const t=cur?name(cur):'';if(rh.textContent!==t){rh.classList.remove('on');rh.textContent=t;if(t){rh.offsetWidth;rh.classList.add('on')}}};
  addEventListener('scroll',()=>{if(!q)q=requestAnimationFrame(run)},{passive:true});run()}
@@ -177,7 +211,7 @@ peek(0);
 }
 // the sticky bar shows the paper under it: how strongly the speckletone sheet shows at the bar, and where its texture sits
 {const hd=document.querySelector('header'),sh=[...document.querySelectorAll('.spk')];let q=0;
- const at=(y,F)=>{for(const s of sh){const r=s.getBoundingClientRect();if(y<r.top||y>r.bottom)continue;
+ const at=(y,F)=>{for(const s of sh){const r=s.getBoundingClientRect();if(!r.height||y<r.top||y>r.bottom)continue;
    const inTop=!(s.previousElementSibling&&s.previousElementSibling.classList.contains('spk')),inBot=!(s.nextElementSibling&&s.nextElementSibling.classList.contains('spk'));
    return [Math.max(0,Math.min(inTop?(y-r.top)/F:1,inBot?(r.bottom-y)/F:1,1)),r.top]}return [0,null]};
  // the sheet in the bar fades exactly as the sheet below it does, top edge to bottom edge, so there is never a line where it meets the page
