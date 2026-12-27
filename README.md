@@ -14,7 +14,7 @@ to look at it locally: `python3 -m http.server` in this folder, then open http:/
 
 ## rules for the design
 
-a catalogue: the film and one line, the contents, then each work as a numbered plate. a plate is a label column on the left (big plate number, title, year and medium, a sentence or two, links) and the work hung flush to the right edge, with only space between plates, no rules. prints share one full-width speckletone sheet that fades in and out with no hard edge; ceramics float on the white page. lately is a contact sheet of edge-to-edge squares. white page, plain black type (archivo, dm mono), color only from the prints.  no grain, halftones, beige, serif, blue links, fluorescent pink or dark mode. hover stays subtle. copy is lowercase, plain and specific.
+a catalogue: the film and one line, the contents, then each work as a numbered plate. a plate is a label column on the left (big plate number, title, year and medium, a sentence or two, links) and the work hung flush to the right edge, with only space between plates, no rules. prints share one full-width speckletone sheet that fades in and out with no hard edge; ceramics float on the white page. at the foot of every work page the next work comes up over the bottom edge of the window, on its own ground (paper or white); one with no picture comes up as its title. which picture, how wide and how it sits on a phone is `RISE` in `assets/page.js`, so a new work needs a row there. lately is a contact sheet of edge-to-edge squares. white page, plain black type (archivo, dm mono), color only from the prints.  no grain, halftones, beige, serif, blue links, fluorescent pink or dark mode. hover stays subtle. copy is lowercase, plain and specific.
 
 ## still missing
 
