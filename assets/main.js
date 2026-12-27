@@ -21,7 +21,7 @@ const wall=`<div class="wall spk fade" style="--ww:${WALL.wide[0]};--wh:${WALL.w
 document.getElementById('work').innerHTML=S.map(s=>s===hung[0]?wall:hung.includes(s)?'':plate(s)).join('');
 // the scans keep their white margins, so each sheet is set back by its own to land the ink where WALL says
 hung.forEach(s=>document.querySelectorAll('#'+s.id+' .stage').forEach((g,i)=>{const [w,a,b,[W,H],[t,r,,l]]=WALL.at[s.id][i],q=w*100/(100-l-r),dx=q*l/100,dy=q*H/W*t/100,v=n=>n.toFixed(3);
- g.style.cssText=`--w:${v(q)};--x:${v(a[0]-dx)};--y:${v(a[1]-dy)};--px:${v(b[0]-dx)};--py:${v(b[1]-dy)}`;
+ g.style.cssText+=`;--w:${v(q)};--x:${v(a[0]-dx)};--y:${v(a[1]-dy)};--px:${v(b[0]-dx)};--py:${v(b[1]-dy)}`;
  g.insertAdjacentHTML('beforeend',`<a class="go" href="work/${s.id}/" data-p="${s.id}" tabindex="-1" aria-hidden="true"></a>`)}));
 // point at a print and its title is underlined, and the other way round
 {const w=document.querySelector('.wall'),mark=id=>w.querySelectorAll('.wl a').forEach(a=>a.classList.toggle('on',a.dataset.p===id));
