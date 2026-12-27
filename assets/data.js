@@ -5,11 +5,14 @@ const I=n=>BASE+'img/'+n+'.jpg', L=n=>BASE+'img/layers/'+n+'.webp';
 // ink colors, the same values as backyard press club's works.js
 const INK={'sunflower':'#ffb511','bright red':'#f15060','kelly green':'#67b346','teal':'#00838a','purple':'#765ba7','fluorescent pink':'#ff48b0','scarlet':'#f65058','black':'#3d3b38','light lime':'#e3ff00','yellow':'#ffe800','blue':'#0078bf'};
 const dot=n=>INK[n]?`<i class="dot" style="--c:${INK[n]}" aria-hidden="true"></i>`:'';
+// a pot from every side at once: one row, all the same height, each as wide as its picture (the page holds their place before they load)
+const POTS=s=>`<div class="pots" style="--ph:min(${s.tall[0]}svh,${s.tall[1]}px);--sum:${(s.sides.reduce((a,x)=>a+x[2]/x[3],0)/(1-(s.sides.length-1)*s.gap/100)).toFixed(4)};--pgap:${s.gap}%">${s.sides.map(([n,a,w,h])=>`<img src="${I(n)}" alt="${esc(a)}" width="${w}" height="${h}" style="--a:${(w/h).toFixed(4)}" loading="lazy">`).join('')}</div>`;
 // true scale: the tallest print (green water, 16.25 in) gets the full xl height, the rest in proportion
 const TALL=16.25;
 const TREE='a tree at lake tahoe, shot on 35mm film and mirrored, printed in two inks that sit a little off-register. the first run sold out at the brooklyn fine art print fair in a day and a half.';
-// the book, in reading order: family, then money, then prints and clay. kind: pic | tri | words. size: xl lg md sm wd. side: l r c.
+// the book, in reading order: family, then money, then prints and clay. kind: pic | tri | pots | words. size: xl lg md sm wd. side: l r c.
 // make: other views, or the ink passes of a print (plate:true puts each on its own sheet)
+// pots: sides are every side of a pot, stood in one row at one height (tall: that height in svh and px, gap: the space between in %); make is a strip of square pictures under them, img/<name>-s.jpg (480 x 480)
 // wh: the picture's own width and height in pixels, so the page holds its place before it loads and the menu links land where they should
 const S=[
  {id:'book',t:'and don\'t say it\'s interesting',m:'2020– · hand-bound artist book',kind:'book',img:'book-cover',pv:'book-16',open:'16',size:'bk9',side:'r',line:'and don\'t say it\'s interesting',alt:'The collage cover in ochre, with cobalt and white paint, gold leaf and a handwritten address',
@@ -34,12 +37,13 @@ const S=[
   make:[['green-water-1','pass 1 · sunflower',1],['green-water-2','pass 2 · light lime',1],['green-water-3','pass 3 · kelly green',1],['green-water-4','pass 4 · blue',1]],makeLabel:'ink by ink'},
  {id:'light',t:'wavy lights',m:'2026 · risograph, 16.25 × 10.75 in · signed, 14 of 25',kind:'pic',img:'print-light',wh:[1459,950],size:'lg',side:'r',inks:['yellow','scarlet','teal','black'],alt:'A long exposure of oncoming headlights in red, orange and white on a dark ground',
   p:['a long exposure of oncoming headlights in the southwest, 2015.']},
- {id:'vessel',t:'vessel, stoneware',m:'2026 · ceramics',kind:'pic',img:'tower-turned',wh:[731,1320],size:'xl',side:'l',alt:'The vessel turned, its cream foot now at the top: clay left bare, then cobalt, then metal',
+ {id:'vessel',t:'vessel, stoneware',m:'2026 · ceramics',kind:'pots',img:'tower',tall:[70,800],gap:5,alt:'The vessel standing on its bare cream foot: cobalt above it, then grey, then metal at the top',
   p:['slab built, then glazed in bands: metal on top, cobalt in the middle, the foot left bare.','with it, glaze test blocks in black, cobalt, violet, green and grey.'],
-  make:[['tower','standing'],['tower-front','front'],['tower-close','the glaze, close'],['glaze-all','glaze tests'],['glaze-green','test: green over red'],['glaze-lead','tests: green, violet, black']]},
- {id:'cup',t:'coil cup',m:'2026 · ceramics',kind:'pic',img:'cup-side',wh:[921,1275],size:'md',side:'r',alt:'A coil-built cup on a tall stem, with a small handle joining bowl to stem',
+  sides:[['tower','The vessel standing on its bare cream foot',609,1106],['tower-turned','The same vessel turned over, its cream foot at the top',731,1320]],
+  make:[['tower-front','front'],['tower-close','the glaze, close'],['glaze-lead','tests: green, violet, black'],['glaze-green','test: green over red'],['glaze-open','test: a hollow block, the rim left bare'],['glaze-pile','the tests, piled up'],['glaze-all','glaze tests']],makeLabel:'the glaze, and the tests for it'},
+ {id:'cup',t:'coil cup',m:'2026 · ceramics',kind:'pots',img:'cup-side',tall:[54,620],gap:2,alt:'A coil-built cup on a tall stem, with a small handle joining bowl to stem',
   p:['coils left showing, outside and in. the handle holds the bowl to its stem.'],
-  make:[['cup-top','from above'],['cup-back','from behind']]}
+  sides:[['cup-back','The cup from behind, the handle in front of its stem',931,1219],['cup-top','The cup from above, the coils showing inside the bowl',1059,1284],['cup-side','The cup from the side, its small handle joining bowl to stem',921,1275]]}
 ];
 // the rest of the index: works without a spread yet
 const MORE=[
