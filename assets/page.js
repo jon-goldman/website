@@ -61,7 +61,8 @@
     const end=()=>{if(r===run){run++;settle()}};an.onfinish=end;setTimeout(end,700)})};
   const open=(i,h,quick)=>{on=true;leaving=false;t0=performance.now();build();lock(true);go(seat(i,h),true);
    const up=()=>{rd.classList.add('on');rd.focus({preventScroll:true})};if(quick)up();else trip(true,up)};
-  const shut=()=>{on=leaving=false;lock(false);const a=A[F[k][0]],q=a.getBoundingClientRect();if(q.top<58||q.bottom>innerHeight)scrollTo({top:scrollY+q.top-Math.max(66,(innerHeight-q.height)/2),behavior:'instant'});
+  const shut=()=>{on=leaving=false;lock(false);if(location.hash)try{history.replaceState(history.state,'',location.pathname+location.search)}catch(_){}
+   const a=A[F[k][0]],q=a.getBoundingClientRect();if(q.top<58||q.bottom>innerHeight)scrollTo({top:scrollY+q.top-Math.max(66,(innerHeight-q.height)/2),behavior:'instant'});
    // no ring round the page when a finger or a mouse opened it
    if(quiet){a.classList.add('quiet');a.addEventListener('blur',()=>a.classList.remove('quiet'),{once:true})}a.focus({preventScroll:true});trip(false,()=>rd.classList.remove('on'))};
   // an open page is a step in the browser's history, so back puts it down instead of leaving. the browser restores the scroll position just after, so wait for that
@@ -78,7 +79,9 @@
   addEventListener('resize',()=>{if(!on)return;const [i,h]=F[k];build();go(seat(i,h),true)});
   addEventListener('keydown',e=>{if(!on||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(e.key==='Escape'){e.preventDefault();leave()}else if(d){e.preventDefault();go(k+d)}});
   // after a reload the page is still open
-  const was=history.state&&history.state.leaf;if(was&&P[was[0]]){pushed=true;open(was[0],was[1],true)}};
+  const was=history.state&&history.state.leaf;if(was&&P[was[0]]){pushed=true;open(was[0],was[1],true);return}
+  // work/book/#16r opens on that page: the number in its picture's name, and l or r for one half of a spread
+  const at=location.hash.slice(1),to=P.findIndex(p=>at===p[0]||at===p[0]+'l'||at===p[0]+'r');if(to>=0)open(to,at===P[to][0]+'r'?'r':'l',true)};
  const n=ix.findIndex(r=>r.id===root.dataset.work),r=ix[n];
  if(r){const s=r.s,prev=ix[(n-1+ix.length)%ix.length],next=ix[(n+1)%ix.length];
   const txt=s?`${s.inks?`<div class="inks m">${s.inks.map(k=>`<span>${dot(k)}${esc(k)}</span>`).join('')}</div>`:''}${s.p.map(x=>`<p>${x}</p>`).join('')}${s.soon?`<p class="soon">${esc(s.soon)}</p>`:''}<div class="acts"><a href="${HOME}#${s.id}">see it on the main page</a>${s.link?`<a href="${s.link[0]}">${esc(s.link[1])}</a>`:''}</div>`
