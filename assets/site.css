@@ -168,15 +168,26 @@ footer{display:flex;gap:8px 22px;flex-wrap:wrap}
 .pgt .soon{color:var(--mute);font-size:14px}
 .pgt h2{font-size:17px;font-weight:500;margin:36px 0 2px}.pgt ul{margin:10px 0 0;padding-left:1.1em}.pgt li{margin:0 0 .5em;max-width:30em}
 .pgt .jump{display:inline-block;padding:10px 0;margin-top:8px}
-.pgm{grid-column:6/-1;display:flex;flex-direction:column;gap:clamp(48px,9vh,110px)}
-.pgm figure{margin:0}
-.pgm img{display:block;max-width:100%;width:auto;height:auto;max-height:82svh}
-.pgm video{display:block;width:100%;height:auto}
-.pgm figcaption{margin-top:8px}
-.pgm .tri3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap);align-items:end}
-.pgv h2{font-size:17px;font-weight:500;margin:0 0 18px;padding-top:14px;border-top:1px solid var(--rule)}
-.pgv .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px var(--gap);align-items:end}
+.pgm{grid-column:6/-1}
+/* a work with a picture: the work comes first, as large as the window allows, with a small label beside its foot, and any other views under the two.
+   --lw and --lh are the room there is, --w the width that gives the picture. a print is hung by its ink, so the white margins of its scan hang out over the edges.
+   nothing here may take a transform, an opacity or a z-index, or the prints stop multiplying into the paper */
+.first{row-gap:clamp(56px,11vh,120px);padding-top:clamp(12px,2vh,24px);--lw:calc((min(92vw,1440px) + var(--gap)) * .75 - var(--gap));--lh:calc(100svh - 110px)}
+.first .pgt{grid-column:1/span 3;grid-row:1;align-self:end;position:static}
+.first .pgt h1{font-size:var(--title);font-variation-settings:'wdth' 106;letter-spacing:-.02em;line-height:1.08;margin:0 0 6px}
+.first .pgt>.m{margin:0 0 14px}.first .pgt p{font-size:15px;line-height:1.45}
+.ld{grid-column:4/-1;grid-row:1;display:flex;justify-content:flex-end;align-items:flex-start;--w:min(calc(var(--lw) / (var(--n) - var(--l) - var(--r))),var(--nw),calc(var(--lh) * var(--ar) / (1 - var(--t))))}
+.ld>:is(img,video){display:block;flex:none;width:var(--w);height:auto;max-width:none;aspect-ratio:var(--ar);object-fit:cover;object-position:50% 0;margin-top:calc(var(--w) / var(--ar) * var(--t) * -1)}
+.lk>:first-child{margin-left:calc(var(--w) * var(--l) * -1)}.lk>:last-child{margin-right:calc(var(--w) * var(--r) * -1)}
+.lp .pots{--ph:min(calc(100svh - 130px),1100px)!important;margin-top:20px}
+.pgv{grid-column:1/-1;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gap)}
+.pgv h2{grid-column:1/span 3;font-size:17px;font-weight:500;line-height:1.3;margin:0}
+.pgv .grid{grid-column:4/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px var(--gap);align-items:end}
+.pgv figure{margin:0}.pgv figcaption{margin-top:8px}
+.pgv img{display:block;max-width:100%;width:auto;height:auto;max-height:72svh}
 .pgv .wide{grid-column:1/-1}
+/* the letters in the book stay the size they were */
+[data-work=book] .pgv .grid{grid-column:6/-1}
 .pgv .sheet{display:block;background:#fff;box-shadow:0 0 0 1px var(--rule);line-height:0}.pgv .sheet img{width:100%;max-height:none}
 .pq q{display:block;font-size:var(--display);line-height:1;font-weight:500;font-variation-settings:'wdth' 112;letter-spacing:-.035em;text-wrap:balance;quotes:none}
 .pq q s{text-decoration-thickness:.06em}.pq .m{display:block;margin-top:18px}
@@ -224,7 +235,16 @@ footer nav{gap:22px}
  .pv{display:none}.ix{grid-column:1/-1}
  .spread{padding-top:96px}
  .eq{grid-template-columns:repeat(3,minmax(0,1fr))!important}.eq .op{display:none}
- .pgt,.pgm,.pgb.solo .pgt{grid-column:1/-1;position:static}.pgm{margin-top:36px}.pgv .grid{grid-template-columns:minmax(0,1fr)}
+ .pgt,.pgm,.pgb.solo .pgt{grid-column:1/-1;position:static}.pgm{margin-top:36px}
+ /* on a phone the work comes right under the bar, edge to edge, and the label under it. a print keeps the page's margin, and a tall one stops short enough to leave the title in view */
+ .first{row-gap:0;padding-top:0;--lw:100vw;--lh:calc(100svh - 150px)}
+ .ld{grid-column:1/-1;grid-row:auto;justify-content:center;margin:0 calc(50% - 50vw)}
+ .lk{--lw:92vw;justify-content:flex-start;margin:8px 0 0}.lp{margin:0}
+ .first .pgt{grid-column:1/-1;grid-row:auto;margin-top:22px}.first .pgt p{font-size:17px;line-height:1.5}
+ .pgv,[data-work=book] .pgv{display:block;margin-top:64px}.pgv h2{margin-bottom:18px}.pgv .grid{grid-template-columns:minmax(0,1fr)}
+ /* the three trees are too small side by side: one at a time, the next one showing at the edge, swipe for it */
+ .l3{--w:min(calc(78vw / (1 - var(--l) - var(--r))),calc(var(--lh) * var(--ar) / (1 - var(--t))));--pl:max(0px,calc(4vw - var(--w) * var(--l)));margin:8px calc(50% - 50vw) 0;padding-left:var(--pl);scroll-padding-left:var(--pl);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}.l3::-webkit-scrollbar{display:none}
+ .l3>*{scroll-snap-align:start}.l3>*{margin-left:0!important;margin-right:0!important}
 }
 /* ── the catalogue ───────────────────────────────────────────────────────────
    a title page with the contents, then each work as a numbered plate: a ruled head with the plate number,
@@ -335,15 +355,11 @@ footer nav{gap:22px}
 /* index: the preview sits on the same mat */
 .pv{justify-content:center;align-items:center}
 .pv q{padding:0 4%}
-/* full pages: each picture on the mat too */
-
-.pgm figure img{max-height:72svh}
-.pgv figure{background:none!important;padding:0!important;display:block!important}
-.pgv figure::before{display:none}
+/* a print's own page is speckletone all over */
 :is([data-work=matador],[data-work=trees],[data-work=water],[data-work=light]) body::before{content:'';position:fixed;inset:0;z-index:-1;opacity:.5;background:#f6f1e6 url(../img/speckle.png) 0 0/512px 512px}
 :is([data-work=matador],[data-work=trees],[data-work=water],[data-work=light]) body{position:relative;z-index:0}
 :is([data-work=matador],[data-work=trees],[data-work=water],[data-work=light]) .pgbar::after{content:'';position:absolute;z-index:-1;top:0;bottom:0;left:calc(50% - 50vw);width:100vw;opacity:.5;background:#f6f1e6 url(../img/speckle.png) 0 0/512px 512px fixed}
-:is([data-work=matador],[data-work=trees],[data-work=water],[data-work=light]) .pgm img{mix-blend-mode:multiply}
+:is([data-work=matador],[data-work=trees],[data-work=water],[data-work=light]) .ld img{mix-blend-mode:multiply}
 @media(min-width:1600px){.lately .blocks{grid-template-columns:repeat(12,minmax(0,1fr))}}
 @media(max-width:1100px) and (min-width:821px){.lately .blocks{grid-template-columns:repeat(8,minmax(0,1fr))}}
 @media(max-width:820px){
@@ -373,6 +389,10 @@ footer nav{gap:22px}
  .lately .blocks{grid-template-columns:repeat(3,minmax(0,1fr))}
  footer .big{font-size:clamp(18px,6.9vw,40px);overflow-wrap:anywhere}
 }
+/* on a small phone the bar keeps to one line, so it never lies over the work */
+@media(max-width:389px){.pgbar{flex-wrap:nowrap;gap:12px}.pgbar .back{white-space:nowrap}.pgbar nav{gap:12px;flex-wrap:nowrap;white-space:nowrap}.pgbar .m{font-size:12px}}
+/* a phone on its side: the work fills the window under the bar */
+@media(max-width:820px) and (orientation:landscape){.first{--lh:calc(100svh - 70px)}}
 /* the wall on an upright phone: the label and green water, then the trees, then the two wide ones */
 @media(max-width:820px) and (orientation:portrait){
  .wall{--u:calc(92vw / var(--pw));height:calc(var(--ph) * var(--u) + 2 * var(--pg) + var(--push,0px))}
