@@ -17,11 +17,26 @@ const WALL={wide:[40.15,23.89],phone:[29.52,39.74],at:{
  trees:[[9.21,[10.63,0],[0,15.85],[940,1364],[3.2,4.9,3.2,4.8]],[9.21,[20.79,0],[10.16,15.85],[916,1332],[3.3,4.7,3.4,4.9]],[9.21,[30.94,0],[20.31,15.85],[945,1373],[3.1,4.7,3.1,4.8]]],
  water:[[9.68,[0,8.99],[19.84,0],[994,1488],[2.2,4.4,2.8,3.2]]],
  light:[[14.51,[25.64,14.8],[15.01,30.65],[1459,950],[4.7,3.2,4.6,2.6]]]}};
+// everything made of clay stands on one floor, at its size next to the others. three measurements set it all, in inches: how tall the vessel stands, how tall the cup stands,
+// how long one glaze test is. they are estimates until jon measures them: change a number here and the whole floor follows
+const SIZE={vessel:11,cup:5,test:2.5};
+// at: the work a picture belongs to, what it is measured by and how many px of the picture that is, the file's size in px, and where the thing itself sits in it (left, top, right, foot).
+// wide and phone list who stands next to whom, left to right, a row at a time. gap: the space between two, in inches (on a phone each row spreads out to both edges)
+const FLOOR={gap:1.14,wide:[['glaze-pile','glaze-open','glaze-green','cup-side','cup-top','tower','tower-turned']],
+ phone:[['tower','tower-turned'],['cup-side','cup-top','glaze-green'],['glaze-pile','glaze-lead','glaze-open']],at:{
+ 'tower':['vessel','vessel',990,[609,1106],[45,41,532,1031]],
+ 'tower-turned':['vessel','vessel',1143,[731,1320],[38,28,689,1171]],
+ 'glaze-pile':['vessel','test',345,[960,960],[164,80,788,852]],
+ 'glaze-open':['vessel','test',547,[800,800],[122,118,669,607]],
+ 'glaze-green':['vessel','test',546,[800,800],[128,127,674,650]],
+ 'glaze-lead':['vessel','test',485,[960,960],[86,211,874,714]],
+ 'cup-side':['cup','cup',960,[921,1275],[38,44,887,1004]],
+ 'cup-top':['cup','cup',1120,[1059,1284],[34,43,1024,1152]]}};
 const TREE='a tree at lake tahoe, shot on 35mm film and mirrored, printed in two inks that sit a little off-register. the first run sold out at the brooklyn fine art print fair in a day and a half.';
 // the book, in reading order: family, then money, then prints and clay. kind: pic | tri | pots | words. size: xl lg md sm wd. side: l r c.
 // make: other views, or the ink passes of a print (plate:true puts each on its own sheet)
-// pots: sides are every side of a pot, stood in one row at one height (tall: that height in svh and px, gap: the space between in %); make is a strip of square pictures under them, img/<name>-s.jpg (480 x 480)
-// wh: the picture's own width and height in pixels, so the page holds its place before it loads and the menu links land where they should
+// pots: sides are every side of a pot, stood in one row at one height on its own page (tall: that height in svh and px, gap: the space between in %)
+// tt: a longer title for the label it shares with others. wh: the picture's own width and height in pixels, so the page holds its place before it loads and the menu links land where they should
 const S=[
  {id:'book',t:'and don\'t say it\'s interesting',m:'2020– · hand-bound artist book',kind:'book',img:'book-cover',pv:'book-16',open:'16',size:'bk9',side:'r',line:'and don\'t say it\'s interesting',alt:'The collage cover in ochre, with cobalt and white paint, gold leaf and a handwritten address',
   p:['my great-aunt eleanor\'s 1999 letter and sixty years of family records, typewriter strikethroughs kept.'],
@@ -45,7 +60,7 @@ const S=[
   make:[['green-water-1','pass 1 · sunflower',1],['green-water-2','pass 2 · light lime',1],['green-water-3','pass 3 · kelly green',1],['green-water-4','pass 4 · blue',1]],makeLabel:'ink by ink'},
  {id:'light',t:'wavy lights',m:'2026 · risograph, 16.25 × 10.75 in · signed, 14 of 25',kind:'pic',img:'print-light',wh:[1459,950],size:'lg',side:'r',inks:['yellow','scarlet','teal','black'],alt:'A long exposure of oncoming headlights in red, orange and white on a dark ground',
   p:['a long exposure of oncoming headlights in the southwest, 2015.']},
- {id:'vessel',t:'vessel, stoneware',m:'2026 · ceramics',kind:'pots',img:'tower',tall:[70,800],gap:5,alt:'The vessel standing on its bare cream foot: cobalt above it, then grey, then metal at the top',
+ {id:'vessel',t:'vessel, stoneware',tt:'vessel, stoneware, and its glaze tests',m:'2026 · ceramics',kind:'pots',img:'tower',tall:[70,800],gap:5,alt:'The vessel standing on its bare cream foot: cobalt above it, then grey, then metal at the top',
   p:['slab built, then glazed in bands: metal on top, cobalt in the middle, the foot left bare.','with it, glaze test blocks in black, cobalt, violet, green and grey.'],
   sides:[['tower','The vessel standing on its bare cream foot',609,1106],['tower-turned','The same vessel turned over, its cream foot at the top',731,1320]],
   make:[['tower-front','front'],['tower-close','the glaze, close'],['glaze-lead','tests: green, violet, black'],['glaze-green','test: green over red'],['glaze-open','test: a hollow block, the rim left bare'],['glaze-pile','the tests, piled up'],['glaze-all','glaze tests']],makeLabel:'the glaze, and the tests for it'},

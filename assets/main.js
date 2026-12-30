@@ -3,12 +3,11 @@
 const no=id=>{const n=ix.findIndex(r=>r.id===id);return n<0?'':String(n+1).padStart(2,'0')};
 // each work is a plate in a catalogue: its number, the work on a grey mat, then a label in three columns
 // (title and facts | inks and what you can do | what it is)
-const cap=s=>`<div class="cap"><div class="ca"><h3>${esc(s.t)}</h3><div class="m">${esc(s.m)}</div></div><div class="cb">${s.inks?`<div class="inks m">${s.inks.map(n=>`<span>${dot(n)}${esc(n)}</span>`).join('')}</div>`:''}<div class="acts">${s.make&&s.kind!=='pots'?`<button class="open" type="button" aria-expanded="false" data-make="${s.id}">${s.makeLabel||'more views'}</button>`:''}<a href="work/${s.id}/">full page</a>${s.link?`<a href="${s.link[0]}">${esc(s.link[1])}</a>`:''}</div>${s.pages?`<div class="bkbar m" role="group" aria-label="turn the pages"><button type="button" data-d="-1">back</button><span class="bkn"></span><button type="button" data-d="1">turn</button><span class="cp" aria-live="polite"></span></div>`:''}</div><div class="cc">${s.p.map(x=>`<p>${x}</p>`).join('')}</div></div>`;
+const cap=s=>`<div class="cap"><div class="ca"><h3>${esc(s.t)}</h3><div class="m">${esc(s.m)}</div></div><div class="cb">${s.inks?`<div class="inks m">${s.inks.map(n=>`<span>${dot(n)}${esc(n)}</span>`).join('')}</div>`:''}<div class="acts">${s.make?`<button class="open" type="button" aria-expanded="false" data-make="${s.id}">${s.makeLabel||'more views'}</button>`:''}<a href="work/${s.id}/">full page</a>${s.link?`<a href="${s.link[0]}">${esc(s.link[1])}</a>`:''}</div>${s.pages?`<div class="bkbar m" role="group" aria-label="turn the pages"><button type="button" data-d="-1">back</button><span class="bkn"></span><button type="button" data-d="1">turn</button><span class="cp" aria-live="polite"></span></div>`:''}</div><div class="cc">${s.p.map(x=>`<p>${x}</p>`).join('')}</div></div>`;
 // the shape of a picture, so its place is held before it loads
 const ar=wh=>`style="--ar:${(wh[0]/wh[1]).toFixed(4)}"`;
 const art=s=>{
  if(s.kind==='book'){const f=[['cover','the cover'],...s.pages];return `<div class="pic"><div class="bk" role="group" aria-roledescription="book"><img class="bkcov" alt="${esc(s.alt)}"><div class="bkb"><div class="pg pl"><img alt="" loading="lazy"></div><div class="pg pr"><img alt="" loading="lazy"></div><div class="leaf" aria-hidden="true"><div class="fc f"><img alt=""></div><div class="fc b"><img alt=""></div></div></div></div><ol class="bks" aria-label="every spread">${f.map(([n,c],i)=>`<li><button type="button" data-n="${i}" tabindex="-1" aria-label="${esc((i?i+', ':'')+c)}" title="${esc(c)}"><img src="${I('book-s-'+n)}" alt="" width="480" height="312" loading="lazy"></button></li>`).join('')}</ol></div>`}
- if(s.kind==='pots')return `<div class="pic">${POTS(s)}${s.make?`<ol class="bits">${s.make.map(([n,c])=>`<li><img src="${I(n+'-s')}" alt="${esc(c)}" width="480" height="480" loading="lazy"></li>`).join('')}</ol>`:''}</div>`;
  if(s.kind==='words')return `<div class="pic words"><q>${s.line}</q><span class="m">${esc(s.sub)}</span></div>`;
  if(s.kind==='tri')return `<div class="pic"><div class="tri">${s.imgs.map((n,i)=>`<div class="stage" ${ar(s.wh[i])}><img class="base" src="${I(n)}" alt="${esc(s.alts[i])}" loading="lazy"></div>`).join('')}</div></div>`;
  return `<div class="pic"><div class="stage" ${ar(s.wh)}><img class="base" src="${I(s.img)}" alt="${esc(s.alt)}" loading="lazy">${s.loop&&!s.loopOnCover?`<video class="mov" ${s.scrub?'data-scrub data-src':'src'}="img/${s.loop}.mp4" muted ${s.scrub?'':'loop '}playsinline preload="none" aria-hidden="true"></video>`:''}</div></div>`;
@@ -16,12 +15,15 @@ const art=s=>{
 // how big the work sits on its mat. prints keep their true size against each other (green water, the tallest, is the biggest)
 const K={xl:.84,lg:.74,md:.62,sm:.5,wd7:.62,bk9:.8};
 const k=s=>s.h?s.h/TALL*.84:s.kind==='tri'?.66:K[s.size]||.74;
-const obj=s=>/ceramics/.test(s.m),riso=s=>/risograph/.test(s.m);
-const plate=s=>`<section class="plate fade k-${s.kind}${obj(s)?' obj':''}${s.paper||riso(s)?' spk':''}" id="${s.id}" aria-label="${esc(s.t)}" style="--k:${k(s).toFixed(3)}"><div class="pno" aria-hidden="true">${no(s.id)}</div><div class="mat">${art(s)}</div>${cap(s)}</section>`;
+const riso=s=>/risograph/.test(s.m);
+const plate=s=>`<section class="plate fade k-${s.kind}${s.paper||riso(s)?' spk':''}" id="${s.id}" aria-label="${esc(s.t)}" style="--k:${k(s).toFixed(3)}"><div class="pno" aria-hidden="true">${no(s.id)}</div><div class="mat">${art(s)}</div>${cap(s)}</section>`;
 // the prints, one after another in S, share a wall: on a computer they hang together under one label, and each is a way in to its page
 const hung=S.filter(s=>WALL.at[s.id]),size=s=>(s.m.match(/[\d.]+ × [\d.]+ in/)||[''])[0];
 const wall=`<div class="wall spk fade" style="--ww:${WALL.wide[0]};--wh:${WALL.wide[1]};--pw:${WALL.phone[0]};--ph:${WALL.phone[1]}"><div class="wl"><div class="pno" aria-hidden="true">${no(hung[0].id)}–${no(hung[hung.length-1].id)}</div><ol>${hung.map(s=>`<li><h3><a href="work/${s.id}/" data-p="${s.id}"><span class="m">${no(s.id)}</span><span class="tt">${esc(s.t)}</span><span class="m sz">${size(s)}</span></a></h3></li>`).join('')}</ol></div>${hung.map(plate).join('')}</div>`;
-document.getElementById('work').innerHTML=S.map(s=>s===hung[0]?wall:hung.includes(s)?'':plate(s)).join('');
+// everything made of clay stands on one floor under one label, each picture a way in to its work's page
+const stood=S.filter(s=>s.kind==='pots');
+const floor=`<div class="floor fade"><div class="wl"><div class="pno" aria-hidden="true">${no(stood[0].id)}–${no(stood[stood.length-1].id)}</div><ol>${stood.map(s=>`<li><h3><a href="work/${s.id}/" data-p="${s.id}"><span class="m">${no(s.id)}</span><span class="tt">${esc(s.tt||s.t)}</span></a></h3></li>`).join('')}</ol></div>${stood.map(s=>`<section id="${s.id}" aria-label="${esc(s.t)}">${Object.entries(FLOOR.at).filter(([,p])=>p[0]===s.id).map(([n])=>`<div class="stage" data-n="${n}"><img class="base" src="${I(n)}" alt="${esc([...s.sides,...(s.make||[])].find(x=>x[0]===n)[1])}" loading="lazy"><a class="go" href="work/${s.id}/" data-p="${s.id}" tabindex="-1" aria-hidden="true"></a></div>`).join('')}</section>`).join('')}</div>`;
+document.getElementById('work').innerHTML=S.map(s=>s===hung[0]?wall:s===stood[0]?floor:hung.includes(s)||stood.includes(s)?'':plate(s)).join('');
 // the scans keep their white margins, so each sheet is set back by its own to land the ink where WALL says. --under marks the prints that hang below the label, wide and on a phone.
 // each plate keeps its top (--ty, --tp), so a link to it scrolls on down when the wall is taller than the window
 hung.forEach(s=>{const sec=document.getElementById(s.id),at=WALL.at[s.id];sec.style.cssText+=`;--ty:${at[0][1][1]};--tp:${at[0][2][1]};--uy:${+(s.id==='water')};--up:${+(s.id!=='water')}`;
@@ -35,6 +37,23 @@ hung.forEach(s=>{const sec=document.getElementById(s.id),at=WALL.at[s.id];sec.st
  // the label has a hole to stand in, above green water or above the trees. when its text is set larger than that, the prints under it move down
  const g=w.querySelector('.stage'),fit=()=>{const u=g.offsetWidth/g.style.getPropertyValue('--w'),hole=(ph.matches?WALL.at.trees[0][2][1]:WALL.at.water[0][1][1])*u;w.style.setProperty('--push',Math.max(0,Math.ceil(wl.offsetHeight+8-hole))+'px')};
  fit();if('ResizeObserver' in window){const o=new ResizeObserver(fit);o.observe(wl);o.observe(w)}}
+// stand the clay on its floor: every row's feet on one line, everything in inches (--u is one). a picture is set back by its own white edges, so it is the thing in it that lands there
+{const w=document.querySelector('.floor'),wl=w.querySelector('.wl'),ph=matchMedia('(max-width:820px) and (orientation:portrait)');
+ const T=Object.fromEntries(Object.entries(FLOOR.at).map(([n,[,by,px,[W,H],[l,t,r,f]]])=>{const k=px/SIZE[by];return [n,{w:(r-l)/k,h:(f-t)/k,W:W/k,H:H/k,l:l/k,t:t/k}]}));
+ const sum=(a,f)=>a.reduce((x,n)=>x+f(T[n]),0),tall=a=>Math.max(...a.map(n=>T[n].h)),across=(rows,gap)=>Math.max(...rows.map(a=>sum(a,t=>t.w)+gap*(a.length-1)));
+ // x and y of every picture, row by row. LOW is the room under a row for its shadows
+ const LOW=1.9,lay=(rows,W)=>{const at={};let y=0;rows.forEach(a=>{const gap=(W-sum(a,t=>t.w))/(a.length-1);let x=0;y+=tall(a);a.forEach(n=>{const t=T[n];at[n]=[x-t.l,y-t.h-t.t];x+=t.w+gap});y+=LOW});return [at,y-LOW]};
+ const ww=across(FLOOR.wide,FLOOR.gap),pw=across(FLOOR.phone,.9),[A,wh]=lay(FLOOR.wide,ww),[B,hh]=lay(FLOOR.phone,pw),v=n=>n.toFixed(3);
+ w.style.cssText=`--ww:${v(ww)};--wh:${v(wh)};--pw:${v(pw)};--hh:${v(hh)}`;
+ w.querySelectorAll('.stage').forEach(g=>{const n=g.dataset.n,t=T[n],a=A[n],b=B[n],put=(c,p)=>p?`--${c}x:${v(p[0])};--${c}y:${v(p[1])};`:'';g.classList.toggle('po',!a);
+  g.style.cssText=`--w:${v(t.W)};--ar:${v(t.W/t.H)};${put('',a)}${put('p',b)}`;g.querySelector('.go').style.cssText=['left',t.l,'top',t.t,'width',t.w,'height',t.h].map((x,i)=>i%2?`:calc(${v(x)}*var(--u));`:x).join('')});
+ // on a phone a link to the cup goes on down to its row
+ stood.forEach(s=>{const row=FLOOR.phone.findIndex(a=>FLOOR.at[a[0]][0]===s.id);document.getElementById(s.id).style.setProperty('--tp',v(FLOOR.phone.slice(0,row).reduce((y,a)=>y+tall(a)+LOW,0)))});
+ // the label stands in the space over the low things on the left. when there is too little, or on a phone, the floor moves down
+ const vs=FLOOR.wide[0].findIndex(n=>T[n].h>wh-.1),hole=wh-tall(FLOOR.wide[0].slice(0,vs)),fit=()=>{const u=w.querySelector('.stage').offsetWidth/T[w.querySelector('.stage').dataset.n].W;w.style.setProperty('--push',Math.max(0,Math.ceil(wl.offsetHeight+(ph.matches?24:16)-(ph.matches?0:hole*u)))+'px')};
+ fit();if('ResizeObserver' in window){const o=new ResizeObserver(fit);o.observe(wl);o.observe(w)}
+ const mark=id=>w.querySelectorAll('.wl a').forEach(a=>a.classList.toggle('on',a.dataset.p===id));
+ w.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const a=e.target.closest('[data-p]');mark(a&&a.dataset.p)});w.addEventListener('mouseleave',()=>mark());addEventListener('pagehide',()=>mark())}
 // the contents on the title page: every plate, by number
 {const t=document.getElementById('toc');if(t)t.innerHTML=ix.map((r,i)=>`<li${r.s?'':' class="np"'}><a href="${r.s?'#'+r.id:'work/'+r.id+'/'}"><span class="m">${r.s?'pl.':'no.'} ${String(i+1).padStart(2,'0')}</span><span>${esc(r.t)}</span><span class="m">${esc(r.y)}</span></a></li>`).join('')}
 // robin hood comes right after the thesis, which names it
@@ -200,7 +219,7 @@ const peek=n=>{const r=ix[n];if(!r||!(r.pic||r.line)){pv.classList.remove('on');
   pv.innerHTML=r.pic?`<img src="${I(r.pic)}" alt="">`:`<q>${r.line}</q>`;pv.offsetWidth;pv.classList.add('on')};
 // running head: on a computer the bar names the work you are on, like the running head of a printed book
 {const rh=document.getElementById('rh'),secs=[...document.querySelectorAll('#work>*,main~section.end')];let q=0;
- const name=sec=>{if(sec.classList.contains('wall'))return sec.querySelector('.wl .pno').textContent+' · prints';const n=ix.findIndex(r=>r.id===sec.id);return n>=0?String(n+1).padStart(2,'0')+' · '+ix[n].t:(sec.querySelector('h2')||{}).textContent||''};
+ const name=sec=>{const g=sec.querySelector('.wl .pno');if(g)return g.textContent+(sec.classList.contains('wall')?' · prints':' · ceramics');const n=ix.findIndex(r=>r.id===sec.id);return n>=0?String(n+1).padStart(2,'0')+' · '+ix[n].t:(sec.querySelector('h2')||{}).textContent||''};
  const run=()=>{q=0;const y=innerHeight*.45;let cur=null;for(const s of secs){const r=s.getBoundingClientRect();if(r.top<=y&&r.bottom>y){cur=s;break}}
   const t=cur?name(cur):'';if(rh.textContent!==t){rh.classList.remove('on');rh.textContent=t;if(t){rh.offsetWidth;rh.classList.add('on')}}};
  addEventListener('scroll',()=>{if(!q)q=requestAnimationFrame(run)},{passive:true});run()}
