@@ -305,6 +305,14 @@ footer nav{gap:22px}
 .wl h3{margin:0;font:inherit;font-variation-settings:inherit;letter-spacing:inherit}
 .wl .tt{overflow-wrap:anywhere}.wl a:hover{color:var(--ink)}.wl a:is(.on,:hover) .tt{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 .wl .sz{display:none}@container (min-width:330px){.wl .sz{display:block}}
+/* records: fifteen dates, five across and three down (three across on a phone), with the thin gutters of lately. what a date is from comes up on hover */
+.dates ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;width:100%}
+.dates li a{position:relative;display:block;aspect-ratio:5/4;overflow:hidden;color:#fff}.dates li img{width:100%;height:100%;object-fit:cover}
+.dates li a::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.85));opacity:0;transition:opacity .2s}
+.dates li span{position:absolute;z-index:1;left:10px;right:10px;bottom:8px;font-size:13px;line-height:1.25;font-weight:500;opacity:0;transition:opacity .2s}
+.dates li a:focus-visible span,.dates li a:focus-visible::after{opacity:1}
+@media(hover:hover){.dates li a:hover::after,.dates li a:hover span{opacity:1}}
+@media(max-width:600px){.dates ol{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* lately: a contact sheet. even 3px gutters both ways, square cells, pictures clean.
    the title and date come up on hover; on a phone (no hover) they sit on a dark fade at the foot of each cell */
 .lately .lhead{align-items:flex-end;margin-bottom:14px}
