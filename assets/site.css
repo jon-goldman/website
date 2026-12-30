@@ -175,7 +175,7 @@ footer{display:flex;gap:8px 22px;flex-wrap:wrap}
 .first{row-gap:clamp(56px,11vh,120px);padding-top:clamp(12px,2vh,24px);--lw:calc((min(92vw,1440px) + var(--gap)) * .75 - var(--gap));--lh:calc(100svh - 110px)}
 .first .pgt{grid-column:1/span 3;grid-row:1;align-self:end;position:static}
 .first .pgt h1{font-size:var(--title);font-variation-settings:'wdth' 106;letter-spacing:-.02em;line-height:1.08;margin:0 0 6px}
-.first .pgt>.m{margin:0 0 14px}.first .pgt p{font-size:15px;line-height:1.45}
+.first .pgt>.m{margin:0 0 14px}.first :is(.pgt p,.acts){font-size:15px;line-height:1.45}
 .ld{grid-column:4/-1;grid-row:1;display:flex;justify-content:flex-end;align-items:flex-start;--w:min(calc(var(--lw) / (var(--n) - var(--l) - var(--r))),var(--nw),calc(var(--lh) * var(--ar) / (1 - var(--t))))}
 .ld>:is(img,video){display:block;flex:none;width:var(--w);height:auto;max-width:none;aspect-ratio:var(--ar);object-fit:cover;object-position:50% 0;margin-top:calc(var(--w) / var(--ar) * var(--t) * -1)}
 .lk>:first-child{margin-left:calc(var(--w) * var(--l) * -1)}.lk>:last-child{margin-right:calc(var(--w) * var(--r) * -1)}
@@ -240,7 +240,7 @@ footer nav{gap:22px}
  .first{row-gap:0;padding-top:0;--lw:100vw;--lh:calc(100svh - 150px)}
  .ld{grid-column:1/-1;grid-row:auto;justify-content:center;margin:0 calc(50% - 50vw)}
  .lk{--lw:92vw;justify-content:flex-start;margin:8px 0 0}.lp{margin:0}
- .first .pgt{grid-column:1/-1;grid-row:auto;margin-top:22px}.first .pgt p{font-size:17px;line-height:1.5}
+ .first .pgt{grid-column:1/-1;grid-row:auto;margin-top:22px}.first :is(.pgt p,.acts){font-size:17px;line-height:1.5}
  .pgv,[data-work=book] .pgv{display:block;margin-top:64px}.pgv h2{margin-bottom:18px}.pgv .grid{grid-template-columns:minmax(0,1fr)}
  /* the three trees are too small side by side: one at a time, the next one showing at the edge, swipe for it */
  .l3{--w:min(calc(78vw / (1 - var(--l) - var(--r))),calc(var(--lh) * var(--ar) / (1 - var(--t))));--pl:max(0px,calc(4vw - var(--w) * var(--l)));margin:8px calc(50% - 50vw) 0;padding-left:var(--pl);scroll-padding-left:var(--pl);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}.l3::-webkit-scrollbar{display:none}
