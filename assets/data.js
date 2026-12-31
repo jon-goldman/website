@@ -19,7 +19,7 @@ const WALL={wide:[40.15,23.89],phone:[29.52,39.74],at:{
  light:[[14.51,[25.64,14.8],[15.01,30.65],[1459,950],[4.7,3.2,4.6,2.6]]]}};
 const TREE='a tree at lake tahoe, shot on 35mm film and mirrored, printed in two inks that sit a little off-register. the first run sold out at the brooklyn fine art print fair in a day and a half.';
 // the book, in reading order: family, then money, then prints and clay. kind: pic | tri | pots | words. size: xl lg md sm wd. side: l r c.
-// make: other views, or the ink passes of a print (plate:true puts each on its own sheet)
+// make: other views, or the ink passes of a print (the 1 marks a pass; its page shows them as one half-made print)
 // pots: sides are every side of a pot, stood in one row at one height (tall: that height in svh and px, gap: the space between in %); make is a strip of square pictures under them, img/<name>-s.jpg (480 x 480)
 // wh: the picture's own width and height in pixels, so the page holds its place before it loads and the menu links land where they should
 const S=[
