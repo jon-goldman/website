@@ -11,12 +11,14 @@
   if(s.pages)return `<div class="ld lb">${leaves(s).slice(0,2).map(leaf).join('')}</div>`;
   if(s.kind==='pots')return `<div class="ld lp">${POTS(s)}</div>`;
   const {wh:[w,h],ins}=RISE[s.id],[t,r,,l]=ins||[0,0,0,0],n=s.imgs?3:1,size=`width="${w}" height="${h}"`;
-  return `<div class="ld${ins?' lk':''}${n>1?' l3':''}" style="--ar:${(w/h).toFixed(4)};--nw:${w}px;--n:${n};--t:${t/100};--r:${r/100};--l:${l/100}">${s.loop?`<video src="${BASE}img/${s.loop}.mp4" poster="${I(s.img)}" ${size} muted loop playsinline autoplay aria-label="${esc(s.alt)}"></video>`
+  return `<div class="ld${ins?' lk':''}${n>1?' l3':''}" style="--ar:${(w/h).toFixed(4)};--nw:${w}px;--n:${n};--t:${t/100};--r:${r/100};--l:${l/100}">${s.loop?`<video src="${BASE}img/${s.loop}.mp4" poster="${I(s.img)}" ${size} muted loop playsinline autoplay aria-label="${esc(!still&&s.loopAlt||s.alt)}"></video>`
    :(s.imgs||[s.img]).map((n,i)=>`<img src="${I(n)}" alt="${esc(s.imgs?s.alts[i]:s.alt)}" ${size}>`).join('')}</div>`};
  const views=s=>{
   if(s.pages)return `<section class="lvs" aria-label="the spreads">${leaves(s).map(leaf).slice(2).join('')}</section>`;
   if(!s.make)return '';
-  return `<section class="pgv"><h2>${esc(s.makeLabel||'more views')}</h2><div class="grid">${s.make.map(([n,c,pl],i,A)=>pl?`<figure><span class="sheet"><img src="${L(n)}" alt="${esc(c)} plate" loading="lazy"></span><figcaption class="m">${esc(c)}</figcaption></figure>`:fig(I(n),c,A.length%2&&i===A.length-1?'wide':'')).join('')}</div></section>`};
+  // the film plays at the top, so the still that stands for it elsewhere leads its stills
+  const mk=s.loop?[[s.img,'the vhs, 1993'],...s.make]:s.make;
+  return `<section class="pgv"><h2>${esc(s.makeLabel||'more views')}</h2><div class="grid">${mk.map(([n,c,pl],i,A)=>pl?`<figure><span class="sheet"><img src="${L(n)}" alt="${esc(c)} plate" loading="lazy"></span><figcaption class="m">${esc(c)}</figcaption></figure>`:fig(I(n),c,A.length%2&&i===A.length-1?'wide':'')).join('')}</div></section>`};
  const url=r=>`${HOME}work/${r.id}/`;
  // on a computer the next work is already coming up over the bottom edge of the window at the foot of the page, cut off by it (.rise in site.css). phones and tablets keep the two links (.pgend).
  // w: the widest its picture goes, in px, before the scan looks soft. wh: the file's own size (trees: one size standing in for its three files. the book's cover: 18px short, to leave out the table under it). ins: a print's white margin in % (top right bottom left), cropped so the ink itself comes up. a work with no picture comes up as its own title
