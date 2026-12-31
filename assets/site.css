@@ -187,8 +187,26 @@ footer{display:flex;gap:8px 22px;flex-wrap:wrap}
 .pgv figure{margin:0}.pgv figcaption{margin-top:8px}
 .pgv img{display:block;max-width:100%;width:auto;height:auto;max-height:72svh}
 .pgv .wide{grid-column:1/-1}
-/* the letters in the book stay the size they were */
-[data-work=book] .pgv .grid{grid-column:6/-1}
+/* the book lies flat: the cover and the opening note over the second and third columns, then every spread at one size, three across, with thin gutters */
+[data-work=book] .first{row-gap:3px}[data-work=book] .pgt{padding-bottom:14px}
+.lb{justify-self:end;gap:3px;width:min(calc((min(92vw,1440px) - 6px) * 2 / 3 + 3px),calc((100svh - 110px) * 2.04))}.lb .lf{flex:var(--r) 1 0;width:0}
+.lvs{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+.lf{display:block;overflow:hidden;aspect-ratio:var(--r);background:#e6dcc8;cursor:zoom-in}.lf img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.lf.out{opacity:0}.lf.quiet{outline:none}
+/* one page up close. the bar is the page's own bar, so the way back stays where it was */
+.rd{position:fixed;inset:0;z-index:30;display:grid;grid-template-rows:58px minmax(0,1fr) 44px;background:#fff;visibility:hidden;opacity:0;transition:opacity .3s ease,visibility 0s .3s}.rd:focus{outline:none}
+.rd.on{visibility:visible;opacity:1;transition:opacity .22s ease}
+.rd>:is(.pgbar,.rc){width:min(1440px,92vw);margin:0 auto}.rd>.pgbar{position:static;flex-wrap:nowrap;white-space:nowrap}.rd>.pgbar::before{display:none}.rd nav{flex-wrap:nowrap}
+.rd button{font:inherit;color:inherit;background:none;border:0;padding:10px 0;cursor:pointer}.rd .back{font-weight:500}.rd button[aria-disabled=true]{opacity:.35;cursor:default}
+.rd>.rc{padding-top:10px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rs{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior:contain;scrollbar-width:none;user-select:none;-webkit-user-select:none}.rs::-webkit-scrollbar{display:none}
+.rs figure{flex:0 0 100%;height:100%;margin:0;scroll-snap-align:start;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center}
+.pp{overflow:hidden;aspect-ratio:var(--r);width:min(100%,calc((100svh - 102px) * var(--r)))}
+.pp img,.fly img{display:block;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 0}:is(.pp,.fly):is(.l,.r) img{width:200%}:is(.pp,.fly).r img{margin-left:-100%}
+.fly{position:fixed;z-index:31;overflow:hidden;transform-origin:0 0;pointer-events:none;visibility:hidden}.fly.on{visibility:visible}.rd.mv .rs{visibility:hidden}
+/* a phone on its side: the spread gets all the height there is */
+@media(orientation:landscape) and (max-height:500px){.rd{grid-template-rows:44px minmax(0,1fr) 6px}.rd>.pgbar{height:44px;padding:4px 0 0}.rd>.rc{display:none}.pp{width:min(100%,calc((100svh - 50px) * var(--r)))}}
+@media(hover:hover) and (pointer:fine){.rs figure{padding:0 4vw}.rs{cursor:e-resize}.rs.lt{cursor:w-resize}}
 /* a print half made, in bands. it is hung by its ink, like the finished one, and the whole of it multiplies into the paper at once */
 .ph{grid-column:1/span 3}.ph h2{margin:0 0 8px}.ph p{margin:0;max-width:26em}
 .pgv .hms{display:block;justify-self:end;width:min(100%,760px)}
@@ -253,8 +271,10 @@ footer nav{gap:22px}
  .ld{grid-column:1/-1;grid-row:auto;justify-content:center;margin:0 calc(50% - 50vw)}
  .lk{--lw:92vw;justify-content:flex-start;margin:8px 0 0}.lp{margin:0}
  .first .pgt{grid-column:1/-1;grid-row:auto;margin-top:22px}.first :is(.pgt p,.acts){font-size:17px;line-height:1.5}
- .pgv,[data-work=book] .pgv{display:block;margin-top:64px}.pgv h2{margin-bottom:18px}.ph{margin-bottom:20px}.ph h2{margin-bottom:6px}
+ .pgv{display:block;margin-top:64px}.pgv h2{margin-bottom:18px}.ph{margin-bottom:20px}.ph h2{margin-bottom:6px}
  .pgv .hms{justify-self:start}.pgv .grid.h3{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}[data-work=water] .hms{width:min(100%,max(280px,calc((100svh - 150px) * .64)))}.pgv .grid{grid-template-columns:minmax(0,1fr)}
+ /* the book's pages run edge to edge, two across */
+ .lb{justify-self:center;width:min(100vw,calc((100svh - 70px) * 2.04))}.lvs{grid-template-columns:repeat(2,minmax(0,1fr));margin:0 calc(50% - 50vw)}[data-work=book] .pgt{padding-bottom:28px}
  /* the three trees are too small side by side: one at a time, the next one showing at the edge, swipe for it */
  .l3{--w:min(calc(78vw / (1 - var(--l) - var(--r))),calc(var(--lh) * var(--ar) / (1 - var(--t))));--pl:max(0px,calc(4vw - var(--w) * var(--l)));margin:8px calc(50% - 50vw) 0;padding-left:var(--pl);scroll-padding-left:var(--pl);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}.l3::-webkit-scrollbar{display:none}
  .l3>*{scroll-snap-align:start}.l3>*{margin-left:0!important;margin-right:0!important}
