@@ -69,7 +69,7 @@ const MORE=[
 
 // records, 1908–2024: dates written, typed and stamped in the book and the film, cut out of the scans (img/dates/<name>.jpg, 5:4). oldest first.
 // the third is where a press goes: a spread of the book (its number, and l or r for the half the date is on), or the film
-const DATES=[['1908','an oath of allegiance','13l'],['1915','a census sheet','13l'],['1930','brighton beach','10r'],['1952','a school letter','10l'],['1961','eleanor and the car','17r'],['1964-07','a monday','17r'],['1964-08','eleanor, after the hurricane','16r'],['1964-10','a birthday','16l'],['1967','mom greene, age 74','20l'],['1969-02','a typed letter','23r'],['1969-05','a letter, circled','23l'],['1969-12','an obituary page','27l'],['1970','a typed letter','28l'],['1993','the vhs','film'],['2024','the opening note','01']];
+const DATES=[['1908','an oath of allegiance','13l'],['1915','a census sheet','13l'],['1930','brighton beach','10r'],['1952','a school letter','10l'],['1961','eleanor and the car','17r'],['1964-07','a monday','17r'],['1964-08','eleanor, after the hurricane','16r'],['1964-10','a birthday','16l'],['1967','mom greene, age 74','20l'],['1969-02','a typed letter','23r'],['1969-05','a photo caption, circled','23l'],['1969-12','an obituary page','27l'],['1970','a typed letter','28l'],['1993','the vhs','film'],['2024','the opening note','01']];
 
 // the index: the works above, then the jobs and projects without pictures
 const ix0=[...S.map(s=>({id:s.id,s,t:s.t,m:s.m.split(' · ').slice(1).join(' · ')||s.m,y:s.m.split(' · ')[0],pic:s.pv||s.img||(s.imgs&&s.imgs[0]),line:s.line})),...MORE.filter(r=>r.id!=='manual')];
