@@ -308,7 +308,7 @@ footer nav{gap:22px}
 .wall .go{cursor:zoom-in}.wall .go.quiet:focus-visible{outline:none}.wall .stage.gone .base{visibility:hidden}
 /* one print off the wall. the paper comes up first, the print moves over it, and the paper only fades once the print is back in its place.
    .off itself is no box and no layer: the print has to multiply into the page while the paper is still coming up, or its white sheet shows */
-.off:focus{outline:none}
+.off:focus{outline:none}.off:not(.on,.bye){visibility:hidden}
 .offp,.offi,.offl{position:fixed;visibility:hidden;touch-action:pinch-zoom}
 .offp{inset:0;z-index:20;opacity:0;background:#fff;transition:opacity .22s ease,visibility 0s .22s;cursor:zoom-out}
 .offp::before{content:'';position:absolute;inset:0;background:#f6f1e6 url(../img/speckle.png) 0 0/512px 512px;opacity:.5}

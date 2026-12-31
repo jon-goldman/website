@@ -120,14 +120,14 @@ document.getElementById('work').addEventListener('click',e=>{
   const facts=s.m.split(' · ').flatMap(x=>/^risograph/.test(x)?x.split(', '):[x]).map(x=>x==='three colorways'?ink:x);
   go.setAttribute('aria-label',s.t+(ink?', '+ink:'')+', larger');return {g,s,go,ink,facts,b:g.querySelector('.base'),at:WALL.at[s.id][i]}});
  const GO='transform .6s cubic-bezier(.3,.05,.12,1)',move=(t,how)=>{im.style.transition=still||!how?'none':how;im.style.transform=t};
- let cur=-1,to=-1,box,run=0,t0=0,pushed=false,leaving=false,turned=false;
+ let cur=-1,to=-1,box,run=0,t0=0,pushed=false,leaving=false,turned=false,quiet=false;
  // each new move calls off whatever the last one still had waiting
  const later=(ms,f)=>{const r=run;setTimeout(()=>r===run&&f(),still?0:ms)};
  const ready=f=>{const r=run;Promise.race([im.decode().catch(()=>{}),new Promise(y=>setTimeout(y,600))]).then(()=>r===run&&f())};
  // the window decides the size: the label stands beside the print in a wide window, under it in a tall one. the scan's white margins may hang past the edge, the ink never does
  const place=()=>{const [,,,[nw,nh],[t,r,b,l]]=P[cur].at,W=pp.offsetWidth,H=pp.offsetHeight,mar=Math.max(16,(W-Math.min(1440,W*.92))/2);let x,y,k;
-  if(W>H){const lw=190,g=30;k=Math.min((W-mar-lw-g-18)/nw,(H-28)/nh);x=Math.max(mar+lw+g-l*nw*k/100,(W-nw*k)/2);y=(H-nh*k)/2;
-   lb.style.cssText=`left:${Math.max(mar,x+l*nw*k/100-lw-g)}px;width:${lw}px;bottom:${H-y-nh*k*(1-b/100)}px`}
+  if(W>H){lb.style.cssText='left:0;bottom:0;width:190px';const lw=Math.max(190,lb.scrollWidth),g=30;k=Math.min((W-mar-lw-g-18)/nw,(H-28)/nh);x=Math.max(mar+lw+g-l*nw*k/100,(W-nw*k)/2);y=(H-nh*k)/2;
+   lb.style.cssText=`left:${Math.max(mar,x+l*nw*k/100-lw-g)}px;width:${lw}px;bottom:${H-y-nh*k*(1-b/100)}px`;const up=8-lb.offsetTop;if(up>0)lb.style.bottom=parseFloat(lb.style.bottom)-up+'px'}
   else{lb.style.cssText=`left:4vw;right:4vw;top:0`;const lh=lb.offsetHeight+10,g=10;k=Math.min(W*.92/(1-(l+r)/100)/nw,(H-lh-g-12)/(nh*(1-t/100)));x=W*.04-l*nw*k/100;y=Math.max(12-t*nh*k/100,(H-lh-g-nh*k*(1+t/100))/2);
    lb.style.top=y+nh*k+g+'px'}
   box={x,y,w:nw*k,h:nh*k};Object.assign(im.style,{left:x+'px',top:y+'px',width:box.w+'px',height:box.h+'px'})};
@@ -139,37 +139,41 @@ document.getElementById('work').addEventListener('click',e=>{
  const lock=on=>{const sb=innerWidth-root.clientWidth;root.style.overflow=on?'hidden':'';document.body.style.paddingRight=on&&sb?sb+'px':'';rest.forEach(x=>{x.inert=on})};
  // it is back in its place and the paper has faded: the print on the wall takes over
  const done=()=>{run++;off.classList.remove('on','bye','lab');gone();lock(false);im.style.transform='none'};
- const open=(i,quick)=>{if(off.classList.contains('on'))done();run++;cur=i;to=-1;t0=performance.now();leaving=turned=false;show();
+ const open=(i,quick)=>{if(off.matches('.on,.bye'))done();run++;cur=i;to=-1;nx=null;t0=performance.now();leaving=turned=false;show();
   ready(()=>{move(home(P[cur]));gone();lock(true);off.classList.add('on');off.focus({preventScroll:true});im.offsetWidth;
    if(quick){move('none');off.classList.add('lab');return}
    requestAnimationFrame(()=>{move('none',GO+' .08s');label(420)})})};
  const shut=()=>{const p=P[cur];run++;leaving=false;cur=to=-1;off.classList.remove('lab');off.classList.add('bye');rest.forEach(x=>{x.inert=false});
   const q=p.b.getBoundingClientRect();if(turned&&(q.top<60||q.bottom>innerHeight))scrollTo({top:scrollY+q.top-Math.max(82,(innerHeight-q.height)/2),behavior:'instant'});
+  if(quiet){p.go.classList.add('quiet');p.go.addEventListener('blur',()=>p.go.classList.remove('quiet'),{once:true})}
   p.go.focus({preventScroll:true});move(home(p),GO);later(610,()=>{off.classList.remove('on');later(230,done)})};
  // an open print is a step in the browser's history, so back puts it back on the wall instead of leaving the site
  const past=(how,i)=>{try{history[how]({off:i},'');return true}catch(_){return false}};
  const leave=()=>{if(cur<0||leaving)return;leaving=true;if(!pushed){shut();return}const r=run;history.back();setTimeout(()=>r===run&&cur>=0&&shut(),500)};
  addEventListener('popstate',e=>{const n=e.state&&e.state.off;if(P[n]){if(cur<0){pushed=true;open(n)}}
   // the browser puts the old scroll position back just after this. if the window has changed shape since, wait for that, then find the print again
-  else if(cur>=0){if(turned)requestAnimationFrame(()=>requestAnimationFrame(()=>cur>=0&&shut()));else shut()}});
+  // where the browser has already slid the page back in by itself, there is nothing left to show
+  else if(cur>=0){if(e.hasUAVisualTransition){shut();done()}else if(turned)requestAnimationFrame(()=>requestAnimationFrame(()=>cur>=0&&shut()));else shut()}});
  // on to the next: this sheet slides off one side and the next one in from the other. more presses while it moves only change where it lands
- const step=d=>{if(cur<0||leaving)return;const busy=to>=0;to=((busy?to:cur)+d+P.length)%P.length;if(busy)return;run++;off.classList.remove('lab');
+ const step=d=>{if(cur<0||leaving)return;const busy=to>=0;to=((busy?to:cur)+d+P.length)%P.length;if(busy)return;const nb=lb.querySelector('button'),kept=document.activeElement===nb;run++;off.classList.remove('lab');
   move(`translateX(${-d*(box.x+box.w+40)}px)`,'transform .22s ease-in');
   later(220,()=>{cur=to;to=-1;show();if(pushed)past('replaceState',cur);move(`translateX(${d*(innerWidth-box.x+40)}px)`);gone();
-   ready(()=>{im.offsetWidth;move('none','transform .34s cubic-bezier(.1,.6,.2,1)');label(180);off.focus({preventScroll:true})})})};
- w.addEventListener('click',e=>{const go=e.target.closest('.go');if(!go||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();if(cur>=0)return;
-  go.classList.toggle('quiet',e.detail>0);const i=P.findIndex(p=>p.go===go);pushed=past('pushState',i);open(i)});
+   ready(()=>{im.offsetWidth;move('none','transform .34s cubic-bezier(.1,.6,.2,1)');label(180);off.focus({preventScroll:true});if(kept)later(180,()=>nb.focus({preventScroll:true}))})})};
+ w.addEventListener('click',e=>{const go=e.target.closest('.go');if(!go||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||innerWidth<480&&innerHeight<320)return;e.preventDefault();if(cur>=0)return;
+  quiet=e.detail>0;const i=P.findIndex(p=>p.go===go);pushed=past('pushState',i);open(i)});
  // a finger takes the sheet with it: sideways for the next, down to put it back. pinched larger, a finger moves round the print instead
  const vv=window.visualViewport,big=()=>!!vv&&vv.scale>1.02;if(vv)vv.addEventListener('resize',()=>off.classList.toggle('big',big()));
- let a=null,ax='',swiped=false;
- off.addEventListener('pointerdown',e=>{if(!e.isPrimary)return;swiped=false;ax='';a=e.pointerType==='mouse'||big()||to>=0||leaving?null:[e.clientX,e.clientY]});
+ // nx: where and when next was last pressed. the label steps aside and may come back somewhere else, so a press in the same spot soon after still means next
+ let a=null,ax='',swiped=false,nx=null;
+ off.addEventListener('pointerdown',e=>{if(!e.isPrimary)return;swiped=false;ax='';a=e.pointerType==='mouse'||big()||leaving?null:[e.clientX,e.clientY,to>=0]});
  off.addEventListener('pointermove',e=>{if(!a||!e.isPrimary||cur<0)return;const x=e.clientX-a[0],y=e.clientY-a[1];if(!ax&&Math.hypot(x,y)>10)ax=Math.abs(x)>Math.abs(y)?'x':'y';
-  if(ax)move(ax==='x'?`translateX(${x}px)`:`translateY(${Math.max(0,y)}px)`)});
- const up=e=>{if(!a||!e.isPrimary)return;const x=e.clientX-a[0],y=e.clientY-a[1];a=null;if(!ax||cur<0)return;swiped=true;
-  if(e.type==='pointerup'&&ax==='x'&&Math.abs(x)>45)step(x<0?1:-1);else if(e.type==='pointerup'&&ax==='y'&&y>80)leave();else move('none','transform .2s')};
+  if(ax&&!a[2])move(ax==='x'?`translateX(${x}px)`:`translateY(${Math.max(0,y)}px)`)});
+ const up=e=>{if(!a||!e.isPrimary)return;const x=e.clientX-a[0],y=e.clientY-a[1],moving=a[2];a=null;if(!ax||cur<0)return;swiped=true;
+  if(e.type==='pointerup'&&ax==='x'&&Math.abs(x)>45)step(x<0?1:-1);else if(e.type==='pointerup'&&ax==='y'&&y>80)leave();else if(!moving)move('none','transform .2s')};
  off.addEventListener('pointerup',up);off.addEventListener('pointercancel',up);
  // a double click on the wall only takes the print off it
- off.addEventListener('click',e=>{const b=e.target.closest('button');if(b)+b.dataset.d?step(1):leave();else if(!lb.contains(e.target)&&!swiped&&!big()&&performance.now()-t0>450)leave()});
+ off.addEventListener('click',e=>{const b=e.target.closest('button'),n=performance.now(),again=!lb.contains(e.target)&&!swiped&&nx&&n-nx[2]<2000&&Math.hypot(e.clientX-nx[0],e.clientY-nx[1])<24;
+  if(b?+b.dataset.d:again){nx=e.detail?[e.clientX,e.clientY,n]:null;step(1)}else if(b)leave();else if(!lb.contains(e.target)&&!swiped&&!big()&&n-t0>450)leave()});
  addEventListener('keydown',e=>{if(cur<0||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(e.key==='Escape'){e.preventDefault();leave()}else if(d){e.preventDefault();step(d)}});
  let ow=innerWidth;addEventListener('resize',()=>{const wide=innerWidth!==ow;ow=innerWidth;if(cur<0){if(off.classList.contains('on'))done();return}if(wide)turned=true;if(to<0){place();move('none')}});
  // back from a print's own page, or after a reload, the print is still off the wall
