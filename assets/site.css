@@ -315,7 +315,7 @@ footer nav{gap:22px}
 .offi{z-index:21;max-width:none;mix-blend-mode:multiply;transform-origin:0 0;cursor:zoom-out;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .offl{z-index:22;opacity:0;transition:opacity .2s ease}
 .off.on .offp{visibility:visible;opacity:1;transition:opacity .22s ease}.off:is(.on,.bye) .offi{visibility:visible}.off.lab .offl{visibility:visible;opacity:1}
-.off.bye>*{pointer-events:none}.off.big>*{touch-action:auto}
+.off:not(.on)>*,.off.bye>*{pointer-events:none}.off.big>*{touch-action:auto}
 .offl h3{margin:0 0 5px;font-size:var(--title);font-weight:500;font-variation-settings:'wdth' 106;letter-spacing:-.02em;line-height:1.05}
 .offl .m{line-height:1.5}.offl .m i{font-style:normal;white-space:nowrap}
 .offl .acts{gap:0 18px;margin:0}.offl .acts>*{padding:12px 0 4px}
