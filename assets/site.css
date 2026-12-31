@@ -11,7 +11,8 @@
 :root{color-scheme:light;--bg:#fff;--ink:#111;--mute:#5f5f5f;--rule:#e6e6e6;--wash:rgba(17,17,17,.035);--gap:clamp(16px,2.4vw,40px);
  --title:clamp(22px,1.9vw,30px);--display:clamp(40px,4.6vw,76px)}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:24px}
+/* clipped here and on body, so a print's margin that hangs past the window never lets the page slide sideways */
+html{scroll-behavior:smooth;scroll-padding-top:24px;overflow-x:clip}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 .m{font-family:"DM Mono",ui-monospace,monospace;font-size:12px;line-height:1.55;color:var(--mute)}
 a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
@@ -390,7 +391,9 @@ footer nav{gap:22px}
  footer .big{font-size:clamp(18px,6.9vw,40px);overflow-wrap:anywhere}
 }
 /* on a small phone the bar keeps to one line, so it never lies over the work */
-@media(max-width:389px){.pgbar{flex-wrap:nowrap;gap:12px}.pgbar .back{white-space:nowrap}.pgbar nav{gap:12px;flex-wrap:nowrap;white-space:nowrap}.pgbar .m{font-size:12px}}
+/* on a phone the work comes right under the bar, so the bar keeps to one line: what has no room, the count first, drops out of sight */
+@media(max-width:820px){.pgbar{flex-wrap:nowrap;gap:12px;white-space:nowrap}.pgbar .back,.pgbar nav>:not(span){flex:none}.pgbar nav{gap:clamp(12px,3vw,24px);flex-wrap:wrap;height:3em;overflow:hidden;justify-content:flex-end}}
+@media(max-width:389px){.pgbar .m{font-size:12px}}
 @media(max-width:359px){.pgbar{gap:8px}.pgbar .back{font-size:14.5px}.pgbar nav{gap:9px}.pgbar .m{font-size:11px}}
 /* a phone on its side: the work fills the window under the bar */
 @media(max-width:820px) and (orientation:landscape){.first{--lh:calc(100svh - 70px)}}
