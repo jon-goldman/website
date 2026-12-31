@@ -7,13 +7,15 @@
  const lead=s=>{
   if(s.kind==='pots')return `<div class="ld lp">${POTS(s)}</div>`;
   const {wh:[w,h],ins}=RISE[s.id],[t,r,,l]=ins||[0,0,0,0],n=s.imgs?3:1,size=`width="${w}" height="${h}"`;
-  return `<div class="ld${ins?' lk':''}${n>1?' l3':''}" style="--ar:${(w/h).toFixed(4)};--nw:${w}px;--n:${n};--t:${t/100};--r:${r/100};--l:${l/100}">${s.loop?`<video src="${BASE}img/${s.loop}.mp4" poster="${I(s.img)}" ${size} muted loop playsinline autoplay aria-label="${esc(s.alt)}"></video>`
+  return `<div class="ld${ins?' lk':''}${n>1?' l3':''}" style="--ar:${(w/h).toFixed(4)};--nw:${w}px;--n:${n};--t:${t/100};--r:${r/100};--l:${l/100}">${s.loop?`<video src="${BASE}img/${s.loop}.mp4" poster="${I(s.img)}" ${size} muted loop playsinline autoplay aria-label="${esc(!still&&s.loopAlt||s.alt)}"></video>`
    :(s.imgs||[s.img]).map((n,i)=>`<img src="${I(n)}" alt="${esc(s.imgs?s.alts[i]:s.alt)}" ${size}>`).join('')}</div>`};
  const views=s=>{
   if(s.pages)return `<section class="pgv"><h2>the pages</h2><div class="grid">${s.pages.map(([n,c])=>fig(I('book-'+n),c,n==='01'?'':'wide')).join('')}</div></section>`;
   if(!s.make)return '';
   if(s.make[0][2])return `<section class="pgv"><div class="ph"><h2>ink by ink, left to right</h2><p class="m">each band adds one ink. the last is the finished print. drag a seam to move it.</p></div><div class="grid hms${s.imgs?' h3':''}">${half(s)}</div></section>`;
-  return `<section class="pgv"><h2>${esc(s.makeLabel||'more views')}</h2><div class="grid">${s.make.map(([n,c],i,A)=>fig(I(n),c,A.length%2&&i===A.length-1?'wide':'')).join('')}</div></section>`};
+  // the film plays at the top, so the still that stands for it elsewhere leads its stills
+  const mk=s.loop?[[s.img,'the vhs, 1993'],...s.make]:s.make;
+  return `<section class="pgv"><h2>${esc(s.makeLabel||'more views')}</h2><div class="grid">${mk.map(([n,c],i,A)=>fig(I(n),c,A.length%2&&i===A.length-1?'wide':'')).join('')}</div></section>`};
  // a print half made: the finished print, and over it a band for each ink but the last, holding white paper and only the inks printed so far. four slips of white trim the scan to the edges of its ink files.
  // ink: where the ink files sit on the scan, in % (left, top, width, height). at: where the seams start. foot: how much is trimmed under the print, to keep its pencil marks
  const INKED={'print-ring':{wh:[1443,975],ink:[2.08,4.62,94.8,90.51],at:[.3,.62],foot:.75},'print-water':{wh:[994,1488],ink:[3.53,2.35,91.94,94.62]},
@@ -30,11 +32,11 @@
   const put=(k,x)=>{x=Math.min(1,Math.max(0,x));p.forEach((v,i)=>{p[i]=i<k?Math.min(v,x):i>k?Math.max(v,x):x});draw()};
   draw();label();if(document.fonts)document.fonts.ready.then(label);addEventListener('resize',label);
   let k=-1,x0=0,y0=0,go=false;const X=e=>{const r=st.getBoundingClientRect();return ((e.clientX-r.left)/r.width*100-l)/w};
-  // a finger has to move sideways before a seam follows it, so scrolling past leaves the print alone
-  st.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button)return;const x=X(e);k=p.reduce((b,v,i)=>Math.abs(v-x)<Math.abs(p[b]-x)||v===p[b]&&x>v?i:b,0);x0=e.clientX;y0=e.clientY;go=e.pointerType==='mouse';if(go){st.setPointerCapture(e.pointerId);put(k,x)}});
+  // a finger has to move sideways before a seam follows it, so scrolling past leaves the print alone. a second finger lets go of the seam, to pinch the print larger
+  st.addEventListener('pointerdown',e=>{if(!e.isPrimary)k=-1;if(!e.isPrimary||e.button)return;const x=X(e);k=p.reduce((b,v,i)=>Math.abs(v-x)<Math.abs(p[b]-x)||v===p[b]&&x>v?i:b,0);x0=e.clientX;y0=e.clientY;go=e.pointerType==='mouse';if(go){st.setPointerCapture(e.pointerId);put(k,x)}});
   st.addEventListener('pointermove',e=>{if(k<0||!e.isPrimary)return;if(!go){const dx=Math.abs(e.clientX-x0);if(dx<8||dx<Math.abs(e.clientY-y0))return;go=true;st.setPointerCapture(e.pointerId)}put(k,X(e))});
   ['pointerup','pointercancel'].forEach(t=>st.addEventListener(t,()=>{k=-1;go=false}));
-  sl.forEach((e,i)=>e.addEventListener('keydown',ev=>{const d={ArrowRight:.02,ArrowUp:.02,ArrowLeft:-.02,ArrowDown:-.02}[ev.key];if(d&&!ev.altKey&&!ev.metaKey&&!ev.ctrlKey){ev.preventDefault();put(i,p[i]+d)}}))};
+  sl.forEach((e,i)=>e.addEventListener('keydown',ev=>{const d={ArrowRight:.02,ArrowUp:.02,ArrowLeft:-.02,ArrowDown:-.02,PageUp:.1,PageDown:-.1,Home:-1,End:1}[ev.key];if(d&&!ev.altKey&&!ev.metaKey&&!ev.ctrlKey){ev.preventDefault();put(i,p[i]+d)}}))};
  const url=r=>`${HOME}work/${r.id}/`;
  // on a computer the next work is already coming up over the bottom edge of the window at the foot of the page, cut off by it (.rise in site.css). phones and tablets keep the two links (.pgend).
  // w: the widest its picture goes, in px, before the scan looks soft. wh: the file's own size (trees: one size standing in for its three files. the book's cover: 18px short, to leave out the table under it). ins: a print's white margin in % (top right bottom left), cropped so the ink itself comes up. a work with no picture comes up as its own title
