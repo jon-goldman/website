@@ -384,7 +384,7 @@ footer nav{gap:22px}
  .wall .stage{left:calc(var(--px) * var(--u));top:calc(var(--pg) + var(--py) * var(--u) + var(--up) * var(--push,0px))}
  .wl{width:calc((var(--pw) - 10.6) * var(--u))}.wl .pno{font-size:min(64px,calc(3.3 * var(--u)));margin-bottom:calc(.7 * var(--u))}.wl ol{font-size:clamp(12.5px,calc(1.23 * var(--u)),19px)}.wl a{grid-template-columns:1.9em minmax(0,1fr) auto;padding:calc(.62 * var(--u)) 0}
 }
-@media(min-width:821px),(orientation:landscape){.floor .po{display:none}}
+@media(min-width:821px),(orientation:landscape){.floor .po{display:none}.floor .wl{max-width:min(520px,calc(100% - (var(--ww) - var(--lx)) * var(--u) - 16px))}}
 @media(max-width:820px) and (orientation:portrait){
  .floor{--u:calc(92vw / var(--pw));height:calc(var(--hh) * var(--u) + var(--push,0px))}
  .floor>section{scroll-margin-top:calc(90px - min(var(--tp),1) * var(--push,0px) - var(--tp) * var(--u))}

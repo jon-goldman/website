@@ -50,7 +50,9 @@ hung.forEach(s=>{const sec=document.getElementById(s.id),at=WALL.at[s.id];sec.st
  // on a phone a link to the cup goes on down to its row
  stood.forEach(s=>{const row=FLOOR.phone.findIndex(a=>FLOOR.at[a[0]][0]===s.id);document.getElementById(s.id).style.setProperty('--tp',v(FLOOR.phone.slice(0,row).reduce((y,a)=>y+tall(a)+LOW,0)))});
  // the label stands in the space over the low things on the left. when there is too little, or on a phone, the floor moves down
- const vs=FLOOR.wide[0].findIndex(n=>T[n].h>wh-.1),hole=wh-tall(FLOOR.wide[0].slice(0,vs)),fit=()=>{const u=w.querySelector('.stage').offsetWidth/T[w.querySelector('.stage').dataset.n].W;w.style.setProperty('--push',Math.max(0,Math.ceil(wl.offsetHeight+(ph.matches?24:16)-(ph.matches?0:hole*u)))+'px')};
+ const vs=FLOOR.wide[0].findIndex(n=>T[n].h>wh-.1),hole=vs?wh-tall(FLOOR.wide[0].slice(0,vs)):0,fit=()=>{const u=w.querySelector('.stage').offsetWidth/T[w.querySelector('.stage').dataset.n].W;w.style.setProperty('--push',Math.max(0,Math.ceil(wl.offsetHeight+(ph.matches?24:16)-(ph.matches?0:hole*u)))+'px')};
+ // however large its text, the label stops short of the first tall thing (--lx)
+ w.style.setProperty('--lx',v(vs?A[FLOOR.wide[0][vs]][0]+T[FLOOR.wide[0][vs]].l:ww));
  fit();if('ResizeObserver' in window){const o=new ResizeObserver(fit);o.observe(wl);o.observe(w)}
  const mark=id=>w.querySelectorAll('.wl a').forEach(a=>a.classList.toggle('on',a.dataset.p===id));
  w.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const a=e.target.closest('[data-p]');mark(a&&a.dataset.p)});w.addEventListener('mouseleave',()=>mark());addEventListener('pagehide',()=>mark())}
@@ -220,7 +222,7 @@ const peek=n=>{const r=ix[n];if(!r||!(r.pic||r.line)){pv.classList.remove('on');
 // running head: on a computer the bar names the work you are on, like the running head of a printed book
 {const rh=document.getElementById('rh'),secs=[...document.querySelectorAll('#work>*,main~section.end')];let q=0;
  const name=sec=>{const g=sec.querySelector('.wl .pno');if(g)return g.textContent+(sec.classList.contains('wall')?' · prints':' · ceramics');const n=ix.findIndex(r=>r.id===sec.id);return n>=0?String(n+1).padStart(2,'0')+' · '+ix[n].t:(sec.querySelector('h2')||{}).textContent||''};
- const run=()=>{q=0;const y=innerHeight*.45;let cur=null;for(const s of secs){const r=s.getBoundingClientRect();if(r.top<=y&&r.bottom>y){cur=s;break}}
+ const run=()=>{q=0;const y=innerHeight*.45;let cur=null;for(const s of secs){const r=s.getBoundingClientRect();if(r.top<=y&&r.bottom>82)cur=s}
   const t=cur?name(cur):'';if(rh.textContent!==t){rh.classList.remove('on');rh.textContent=t;if(t){rh.offsetWidth;rh.classList.add('on')}}};
  addEventListener('scroll',()=>{if(!q)q=requestAnimationFrame(run)},{passive:true});run()}
 rowsEl.addEventListener('mouseover',e=>{const x=e.target.closest('[data-n]');if(x)peek(+x.dataset.n)});
