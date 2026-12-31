@@ -18,7 +18,7 @@ const K={xl:.84,lg:.74,md:.62,sm:.5,wd7:.62,bk9:.8};
 const k=s=>s.h?s.h/TALL*.84:s.kind==='tri'?.66:K[s.size]||.74;
 const obj=s=>/ceramics/.test(s.m),riso=s=>/risograph/.test(s.m);
 const plate=s=>`<section class="plate fade k-${s.kind}${obj(s)?' obj':''}${s.paper||riso(s)?' spk':''}" id="${s.id}" aria-label="${esc(s.t)}" style="--k:${k(s).toFixed(3)}"><div class="pno" aria-hidden="true">${no(s.id)}</div><div class="mat">${art(s)}</div>${cap(s)}</section>`;
-// the prints, one after another in S, share a wall: on a computer they hang together under one label, and each is a way in to its page
+// the prints, one after another in S, share a wall: they hang together under one label. a name in the label goes to its page, a print comes off the wall
 const hung=S.filter(s=>WALL.at[s.id]),size=s=>(s.m.match(/[\d.]+ × [\d.]+ in/)||[''])[0];
 const wall=`<div class="wall spk fade" style="--ww:${WALL.wide[0]};--wh:${WALL.wide[1]};--pw:${WALL.phone[0]};--ph:${WALL.phone[1]}"><div class="wl"><div class="pno" aria-hidden="true">${no(hung[0].id)}–${no(hung[hung.length-1].id)}</div><ol>${hung.map(s=>`<li><h3><a href="work/${s.id}/" data-p="${s.id}"><span class="m">${no(s.id)}</span><span class="tt">${esc(s.t)}</span><span class="m sz">${size(s)}</span></a></h3></li>`).join('')}</ol></div>${hung.map(plate).join('')}</div>`;
 document.getElementById('work').innerHTML=S.map(s=>s===hung[0]?wall:hung.includes(s)?'':plate(s)).join('');
@@ -27,11 +27,11 @@ document.getElementById('work').innerHTML=S.map(s=>s===hung[0]?wall:hung.include
 hung.forEach(s=>{const sec=document.getElementById(s.id),at=WALL.at[s.id];sec.style.cssText+=`;--ty:${at[0][1][1]};--tp:${at[0][2][1]};--uy:${+(s.id==='water')};--up:${+(s.id!=='water')}`;
  sec.querySelectorAll('.stage').forEach((g,i)=>{const [w,a,b,[W,H],[t,r,,l]]=at[i],q=w*100/(100-l-r),dx=q*l/100,dy=q*H/W*t/100,v=n=>n.toFixed(3);
   g.style.cssText+=`;--w:${v(q)};--x:${v(a[0]-dx)};--y:${v(a[1]-dy)};--px:${v(b[0]-dx)};--py:${v(b[1]-dy)}`;
-  g.insertAdjacentHTML('beforeend',`<a class="go" href="work/${s.id}/" data-p="${s.id}" tabindex="-1" aria-hidden="true"></a>`)})});
+  g.insertAdjacentHTML('beforeend',`<a class="go" href="work/${s.id}/" data-p="${s.id}"></a>`)})});
 {const w=document.querySelector('.wall'),wl=w.querySelector('.wl'),ph=matchMedia('(max-width:820px) and (orientation:portrait)');
  // point at a print and its title is underlined
  const mark=id=>w.querySelectorAll('.wl a').forEach(a=>a.classList.toggle('on',a.dataset.p===id));
- w.addEventListener('mouseover',e=>{const a=e.target.closest('[data-p]');mark(a&&a.dataset.p)});w.addEventListener('mouseleave',()=>mark());addEventListener('pagehide',()=>mark());
+ w.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const a=e.target.closest('[data-p]');mark(a&&a.dataset.p)});w.addEventListener('mouseleave',()=>mark());addEventListener('pagehide',()=>mark());
  // the label has a hole to stand in, above green water or above the trees. when its text is set larger than that, the prints under it move down
  const g=w.querySelector('.stage'),fit=()=>{const u=g.offsetWidth/g.style.getPropertyValue('--w'),hole=(ph.matches?WALL.at.trees[0][2][1]:WALL.at.water[0][1][1])*u;w.style.setProperty('--push',Math.max(0,Math.ceil(wl.offsetHeight+8-hole))+'px')};
  fit();if('ResizeObserver' in window){const o=new ResizeObserver(fit);o.observe(wl);o.observe(w)}}
@@ -106,6 +106,78 @@ document.getElementById('work').addEventListener('click',e=>{
   const n=(cur+(ev.key==='ArrowRight'?1:-1)+steps.length)%steps.length;bar.children[n].focus()});
  if(!print)pick(steps.length>1?1:0);
 });
+// press a print and that one sheet comes off the wall, on the same paper, as large as the window lets it be. swipe, or the arrow keys, for the next one.
+// press it again, pull it down, or go back (esc, or the browser's own back) and it returns to its place. opened with cmd or ctrl, or with no script, a print is a plain link to its page.
+// the paper, the print and the label are each fixed to the window, with nothing round them that isolates, so the print multiplies into the paper the whole way
+{const N=n=>document.createElement(n),root=document.documentElement,w=document.querySelector('.wall'),off=N('div'),rest=[...document.body.children].filter(x=>x.tagName!=='SCRIPT');
+ off.className='off';off.tabIndex=-1;off.setAttribute('role','dialog');off.setAttribute('aria-modal','true');
+ off.innerHTML='<div class="offp"></div><img class="offi" alt="" draggable="false"><div class="offl"><h3></h3><div class="m"></div><div class="acts"><button type="button" data-d="1">next</button><button type="button" data-d="0">put it back</button><a>full page</a></div></div>';
+ document.body.append(off);
+ const [pp,im,lb]=off.children;
+ // every print on the wall, with its facts one by one. each tree is named by its own two inks
+ const P=[...w.querySelectorAll('.stage')].map(g=>{const sec=g.closest('.plate'),s=S.find(x=>x.id===sec.id),i=[...sec.querySelectorAll('.stage')].indexOf(g);
+  const ink=s.kind==='tri'?s.make.filter(m=>m[0].startsWith(s.groups[i])).map(inkOf).join(' and '):'',go=g.querySelector('.go');
+  const facts=s.m.split(' · ').flatMap(x=>/^risograph/.test(x)?x.split(', '):[x]).map(x=>x==='three colorways'?ink:x);
+  go.setAttribute('aria-label',s.t+(ink?', '+ink:'')+', larger');return {g,s,go,ink,facts,b:g.querySelector('.base'),at:WALL.at[s.id][i]}});
+ const GO='transform .6s cubic-bezier(.3,.05,.12,1)',move=(t,how)=>{im.style.transition=still||!how?'none':how;im.style.transform=t};
+ let cur=-1,to=-1,box,run=0,t0=0,pushed=false,leaving=false,turned=false,quiet=false;
+ // each new move calls off whatever the last one still had waiting
+ const later=(ms,f)=>{const r=run;setTimeout(()=>r===run&&f(),still?0:ms)};
+ const ready=f=>{const r=run;Promise.race([im.decode().catch(()=>{}),new Promise(y=>setTimeout(y,600))]).then(()=>r===run&&f())};
+ // the window decides the size: the label stands beside the print in a wide window, under it in a tall one. the scan's white margins may hang past the edge, the ink never does
+ const place=()=>{const [,,,[nw,nh],[t,r,b,l]]=P[cur].at,W=pp.offsetWidth,H=pp.offsetHeight,mar=Math.max(16,(W-Math.min(1440,W*.92))/2);let x,y,k;
+  if(W>H){lb.style.cssText='left:0;bottom:0;width:190px';const lw=Math.max(190,lb.scrollWidth),g=30;k=Math.min((W-mar-lw-g-18)/nw,(H-28)/nh);x=Math.max(mar+lw+g-l*nw*k/100,(W-nw*k)/2);y=(H-nh*k)/2;
+   lb.style.cssText=`left:${Math.max(mar,x+l*nw*k/100-lw-g)}px;width:${lw}px;bottom:${H-y-nh*k*(1-b/100)}px`;const up=8-lb.offsetTop;if(up>0)lb.style.bottom=parseFloat(lb.style.bottom)-up+'px'}
+  else{lb.style.cssText=`left:4vw;right:4vw;top:0`;const lh=lb.offsetHeight+10,g=10;k=Math.min(W*.92/(1-(l+r)/100)/nw,(H-lh-g-12)/(nh*(1-t/100)));x=W*.04-l*nw*k/100;y=Math.max(12-t*nh*k/100,(H-lh-g-nh*k*(1+t/100))/2);
+   lb.style.top=y+nh*k+g+'px'}
+  box={x,y,w:nw*k,h:nh*k};Object.assign(im.style,{left:x+'px',top:y+'px',width:box.w+'px',height:box.h+'px'})};
+ const home=p=>{const q=p.b.getBoundingClientRect();return `translate(${q.left-box.x}px,${q.top-box.y}px) scale(${q.width/box.w})`};
+ const show=()=>{const p=P[cur];im.src=p.b.currentSrc||p.b.src;im.alt=p.b.alt;lb.querySelector('h3').textContent=p.s.t;lb.querySelector('.m').innerHTML=p.facts.map(x=>`<i>${esc(x)}</i>`).join(' ');lb.querySelector('a').href=`work/${p.s.id}/`;
+  off.setAttribute('aria-label',`${p.s.t}${p.ink?', '+p.ink:''}, print ${cur+1} of ${P.length}`);place()};
+ const gone=()=>P.forEach((p,i)=>p.g.classList.toggle('gone',i===cur));
+ const label=ms=>later(ms,()=>off.classList.add('lab'));
+ const lock=on=>{const sb=innerWidth-root.clientWidth;root.style.overflow=on?'hidden':'';document.body.style.paddingRight=on&&sb?sb+'px':'';rest.forEach(x=>{x.inert=on})};
+ // it is back in its place and the paper has faded: the print on the wall takes over
+ const done=()=>{run++;off.classList.remove('on','bye','lab');gone();lock(false);im.style.transform='none'};
+ const open=(i,quick)=>{if(off.matches('.on,.bye'))done();run++;cur=i;to=-1;nx=null;t0=performance.now();leaving=turned=false;show();
+  ready(()=>{move(home(P[cur]));gone();lock(true);off.classList.add('on');off.focus({preventScroll:true});im.offsetWidth;
+   if(quick){move('none');off.classList.add('lab');return}
+   requestAnimationFrame(()=>{move('none',GO+' .08s');label(420)})})};
+ const shut=()=>{const p=P[cur];run++;leaving=false;cur=to=-1;off.classList.remove('lab');off.classList.add('bye');rest.forEach(x=>{x.inert=false});
+  const q=p.b.getBoundingClientRect();if(turned&&(q.top<60||q.bottom>innerHeight))scrollTo({top:scrollY+q.top-Math.max(82,(innerHeight-q.height)/2),behavior:'instant'});
+  if(quiet){p.go.classList.add('quiet');p.go.addEventListener('blur',()=>p.go.classList.remove('quiet'),{once:true})}
+  p.go.focus({preventScroll:true});move(home(p),GO);later(610,()=>{off.classList.remove('on');later(230,done)})};
+ // an open print is a step in the browser's history, so back puts it back on the wall instead of leaving the site
+ const past=(how,i)=>{try{history[how]({off:i},'');return true}catch(_){return false}};
+ const leave=()=>{if(cur<0||leaving)return;leaving=true;if(!pushed){shut();return}const r=run;history.back();setTimeout(()=>r===run&&cur>=0&&shut(),500)};
+ addEventListener('popstate',e=>{const n=e.state&&e.state.off;if(P[n]){if(cur<0){pushed=true;open(n)}}
+  // the browser puts the old scroll position back just after this. if the window has changed shape since, wait for that, then find the print again
+  // where the browser has already slid the page back in by itself, there is nothing left to show
+  else if(cur>=0){if(e.hasUAVisualTransition){shut();done()}else if(turned)requestAnimationFrame(()=>requestAnimationFrame(()=>cur>=0&&shut()));else shut()}});
+ // on to the next: this sheet slides off one side and the next one in from the other. more presses while it moves only change where it lands
+ const step=d=>{if(cur<0||leaving)return;const busy=to>=0;to=((busy?to:cur)+d+P.length)%P.length;if(busy)return;const nb=lb.querySelector('button'),kept=document.activeElement===nb;run++;off.classList.remove('lab');
+  move(`translateX(${-d*(box.x+box.w+40)}px)`,'transform .22s ease-in');
+  later(220,()=>{cur=to;to=-1;show();if(pushed)past('replaceState',cur);move(`translateX(${d*(innerWidth-box.x+40)}px)`);gone();
+   ready(()=>{im.offsetWidth;move('none','transform .34s cubic-bezier(.1,.6,.2,1)');label(180);off.focus({preventScroll:true});if(kept)later(180,()=>nb.focus({preventScroll:true}))})})};
+ w.addEventListener('click',e=>{const go=e.target.closest('.go');if(!go||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||innerWidth<480&&innerHeight<320)return;e.preventDefault();if(cur>=0)return;
+  quiet=e.detail>0;const i=P.findIndex(p=>p.go===go);pushed=past('pushState',i);open(i)});
+ // a finger takes the sheet with it: sideways for the next, down to put it back. pinched larger, a finger moves round the print instead
+ const vv=window.visualViewport,big=()=>!!vv&&vv.scale>1.02;if(vv)vv.addEventListener('resize',()=>off.classList.toggle('big',big()));
+ // nx: where and when next was last pressed. the label steps aside and may come back somewhere else, so a press in the same spot soon after still means next
+ let a=null,ax='',swiped=false,nx=null;
+ off.addEventListener('pointerdown',e=>{if(!e.isPrimary)return;swiped=false;ax='';a=e.pointerType==='mouse'||big()||leaving?null:[e.clientX,e.clientY,to>=0]});
+ off.addEventListener('pointermove',e=>{if(!a||!e.isPrimary||cur<0)return;const x=e.clientX-a[0],y=e.clientY-a[1];if(!ax&&Math.hypot(x,y)>10)ax=Math.abs(x)>Math.abs(y)?'x':'y';
+  if(ax&&!a[2])move(ax==='x'?`translateX(${x}px)`:`translateY(${Math.max(0,y)}px)`)});
+ const up=e=>{if(!a||!e.isPrimary)return;const x=e.clientX-a[0],y=e.clientY-a[1],moving=a[2];a=null;if(!ax||cur<0)return;swiped=true;
+  if(e.type==='pointerup'&&ax==='x'&&Math.abs(x)>45)step(x<0?1:-1);else if(e.type==='pointerup'&&ax==='y'&&y>80)leave();else if(!moving)move('none','transform .2s')};
+ off.addEventListener('pointerup',up);off.addEventListener('pointercancel',up);
+ // a double click on the wall only takes the print off it
+ off.addEventListener('click',e=>{const b=e.target.closest('button'),n=performance.now(),again=!lb.contains(e.target)&&!swiped&&nx&&n-nx[2]<2000&&Math.hypot(e.clientX-nx[0],e.clientY-nx[1])<24;
+  if(b?+b.dataset.d:again){nx=e.detail?[e.clientX,e.clientY,n]:null;step(1)}else if(b)leave();else if(!lb.contains(e.target)&&!swiped&&!big()&&n-t0>450)leave()});
+ addEventListener('keydown',e=>{if(cur<0||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(e.key==='Escape'){e.preventDefault();leave()}else if(d){e.preventDefault();step(d)}});
+ let ow=innerWidth;addEventListener('resize',()=>{const wide=innerWidth!==ow;ow=innerWidth;if(cur<0){if(off.classList.contains('on'))done();return}if(wide)turned=true;if(to<0){place();move('none')}});
+ // back from a print's own page, or after a reload, the print is still off the wall
+ const was=history.state&&history.state.off;if(P[was]){pushed=true;open(was,true)}}
 // the book lies open with every spread on a contact sheet under it. a spread turns one leaf at a time, or jumps to the one you pick.
 // it rests on s.open; the first cell is the cover
 document.querySelectorAll('.bk').forEach(bk=>{
