@@ -19,14 +19,14 @@ const WALL={wide:[40.15,23.89],phone:[29.52,39.74],at:{
  light:[[14.51,[25.64,14.8],[15.01,30.65],[1459,950],[4.7,3.2,4.6,2.6]]]}};
 const TREE='a tree at lake tahoe, shot on 35mm film and mirrored, printed in two inks that sit a little off-register. the first run sold out at the brooklyn fine art print fair in a day and a half.';
 // the book, in reading order: family, then money, then prints and clay. kind: pic | tri | pots | words. size: xl lg md sm wd. side: l r c.
-// make: other views, or the ink passes of a print (plate:true puts each on its own sheet)
+// make: other views, or the ink passes of a print (the 1 marks a pass; its page shows them as one half-made print)
 // pots: sides are every side of a pot, stood in one row at one height (tall: that height in svh and px, gap: the space between in %); make is a strip of square pictures under them, img/<name>-s.jpg (480 x 480)
 // wh: the picture's own width and height in pixels, so the page holds its place before it loads and the menu links land where they should
 const S=[
  {id:'book',t:'and don\'t say it\'s interesting',m:'2020– · hand-bound artist book',kind:'book',img:'book-cover',pv:'book-16',open:'16',size:'bk9',side:'r',line:'and don\'t say it\'s interesting',alt:'The collage cover in ochre, with cobalt and white paint, gold leaf and a handwritten address',
   p:['my great-aunt eleanor\'s 1999 letter and sixty years of family records, typewriter strikethroughs kept.'],
   pages:[['01','the opening note, september 2024'],['10','brighton beach, and a school letter from 1952'],['13','naturalization papers and a census sheet'],['14','a dictionary of gypsy life and lore'],['16','eleanor\'s letter about the hurricane, 1964'],['17','the letter, page two, and the house'],['18','a birth certificate and a growth chart'],['20','ma greene and husband jack, 1967'],['21','postcards from wake island and vietnam'],['23','flowers, and a letter from 1969'],['27','obituaries, 1969'],['28','a letter from 12/24/70'],['29','the miami review, february 1969']]},
- {id:'film',t:'past projections',m:'2026 · film, about 6 min · super 8 and vhs',kind:'pic',img:'film-vhs',wh:[1600,900],loop:'film-loop',loopOnCover:1,size:'xl',side:'l',line:'born in győr in 1894. she claimed 1900.',alt:'A VHS frame of a woman in a patterned dress, stamped 9:52 PM 7/12/93, cut over other footage',
+ {id:'film',t:'past projections',m:'2026 · film, about 6 min · super 8 and vhs',kind:'pic',img:'film-vhs',wh:[1600,900],loop:'film-loop',loopOnCover:1,size:'xl',side:'l',line:'born in győr in 1894. she claimed 1900.',alt:'A VHS frame of a woman in a patterned dress, stamped 9:52 PM 7/12/93, cut over other footage',loopAlt:'super 8 of a child in a red snowsuit climbing a snowy path, layered over other footage',
   p:['1960s super 8 and a vhs interview with ma green, cut over each other. “born in győr in 1894. she claimed 1900.”'],
   make:[['film-title','title'],['film-snow','super 8, 1960s'],['film-cutout','snow'],['film-baby','a baby, on tv']],makeLabel:'more stills'},
  {id:'thesis',t:'design for making power legible',m:'2025–27 · mfa thesis · reviewed dec 7',kind:'words',line:'design for making power legible',sub:'thesis, in progress',
