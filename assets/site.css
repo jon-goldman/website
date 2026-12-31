@@ -326,6 +326,23 @@ footer nav{gap:22px}
 .wl h3{margin:0;font:inherit;font-variation-settings:inherit;letter-spacing:inherit}
 .wl .tt{overflow-wrap:anywhere}.wl a:hover{color:var(--ink)}.wl a:is(.on,:hover) .tt{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 .wl .sz{display:none}@container (min-width:330px){.wl .sz{display:block}}
+.wall .go{cursor:zoom-in}.wall .go.quiet:focus-visible{outline:none}.wall .stage.gone .base{visibility:hidden}
+/* one print off the wall. the paper comes up first, the print moves over it, and the paper only fades once the print is back in its place.
+   .off itself is no box and no layer: the print has to multiply into the page while the paper is still coming up, or its white sheet shows */
+.off:focus{outline:none}.off:not(.on,.bye){visibility:hidden}
+.offp,.offi,.offl{position:fixed;visibility:hidden;touch-action:pinch-zoom}
+.offp{inset:0;z-index:20;opacity:0;background:#fff;transition:opacity .22s ease,visibility 0s .22s;cursor:zoom-out}
+.offp::before{content:'';position:absolute;inset:0;background:#f6f1e6 url(../img/speckle.png) 0 0/512px 512px;opacity:.5}
+.offi{z-index:21;max-width:none;mix-blend-mode:multiply;transform-origin:0 0;cursor:zoom-out;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.offl{z-index:22;opacity:0;transition:opacity .2s ease}
+.off.on .offp{visibility:visible;opacity:1;transition:opacity .22s ease}.off:is(.on,.bye) .offi{visibility:visible}.off.lab .offl{visibility:visible;opacity:1}
+.off:not(.on)>*,.off.bye>*{pointer-events:none}.off.big>*{touch-action:auto}
+.offl h3{margin:0 0 5px;font-size:var(--title);font-weight:500;font-variation-settings:'wdth' 106;letter-spacing:-.02em;line-height:1.05}
+.offl .m{line-height:1.5}.offl .m i{font-style:normal;white-space:nowrap}
+.offl .acts{gap:0 18px;margin:0}.offl .acts>*{padding:12px 0 4px}
+.offl button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+@media(orientation:landscape){.offl .m i{display:block}}
+@media(orientation:portrait){.offl .m i:not(:last-child)::after{content:' ·'}}
 /* lately: a contact sheet. even 3px gutters both ways, square cells, pictures clean.
    the title and date come up on hover; on a phone (no hover) they sit on a dark fade at the foot of each cell */
 .lately .lhead{align-items:flex-end;margin-bottom:14px}
@@ -404,4 +421,4 @@ footer nav{gap:22px}
  .wall .stage{left:calc(var(--px) * var(--u));top:calc(var(--pg) + var(--py) * var(--u) + var(--up) * var(--push,0px))}
  .wl{width:calc((var(--pw) - 10.6) * var(--u))}.wl .pno{font-size:min(64px,calc(3.3 * var(--u)));margin-bottom:calc(.7 * var(--u))}.wl ol{font-size:clamp(12.5px,calc(1.23 * var(--u)),19px)}.wl a{grid-template-columns:1.9em minmax(0,1fr) auto;padding:calc(.62 * var(--u)) 0}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.fade{opacity:1;transform:none;transition:none}.stage .base,.sh,.stage .mov,.leaf.turn{transition:none}.leaf.turn .fc::before{animation:none}.nxi,.nxw span{transition:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.offp,.offl{transition:none!important}.fade{opacity:1;transform:none;transition:none}.stage .base,.sh,.stage .mov,.leaf.turn{transition:none}.leaf.turn .fc::before{animation:none}.nxi,.nxw span{transition:none}}
