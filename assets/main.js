@@ -37,6 +37,8 @@ hung.forEach(s=>{const sec=document.getElementById(s.id),at=WALL.at[s.id];sec.st
  fit();if('ResizeObserver' in window){const o=new ResizeObserver(fit);o.observe(wl);o.observe(w)}}
 // the contents on the title page: every plate, by number
 {const t=document.getElementById('toc');if(t)t.innerHTML=ix.map((r,i)=>`<li${r.s?'':' class="np"'}><a href="${r.s?'#'+r.id:'work/'+r.id+'/'}"><span class="m">${r.s?'pl.':'no.'} ${String(i+1).padStart(2,'0')}</span><span>${esc(r.t)}</span><span class="m">${esc(r.y)}</span></a></li>`).join('')}
+// the dates come right after the film. it is not a work, so it has no number and no page. each one goes to the page of the book it is on, or to the film
+{const f=document.getElementById('film');if(f)f.insertAdjacentHTML('afterend',`<section class="plate fade dates" id="records" aria-label="records, 1908–2024"><div class="mat"><ol>${DATES.map(([n,c,to])=>`<li><a href="work/${to==='film'?'film/':'book/#'+to}" aria-label="${esc(c)}, ${n.slice(0,4)}"><img src="img/dates/${n}.jpg" alt="" loading="lazy"><span>${esc(c)}</span></a></li>`).join('')}</ol></div><div class="cap"><div class="ca"><h3>records, 1908–2024</h3><div class="m">from the book and the film</div></div><div class="cc"><p>dates written and typed in the works, oldest first.</p></div></div></section>`)}
 // robin hood comes right after the thesis, which names it
 {const b=document.querySelector('.before'),t=document.getElementById('thesis');if(b&&t)t.after(b)}
 // the cover film holds still for anyone who asked for less motion
@@ -272,7 +274,7 @@ const peek=n=>{const r=ix[n];if(!r||!(r.pic||r.line)){pv.classList.remove('on');
   pv.innerHTML=r.pic?`<img src="${I(r.pic)}" alt="">`:`<q>${r.line}</q>`;pv.offsetWidth;pv.classList.add('on')};
 // running head: on a computer the bar names the work you are on, like the running head of a printed book
 {const rh=document.getElementById('rh'),secs=[...document.querySelectorAll('#work>*,main~section.end')];let q=0;
- const name=sec=>{if(sec.classList.contains('wall'))return sec.querySelector('.wl .pno').textContent+' · prints';const n=ix.findIndex(r=>r.id===sec.id);return n>=0?String(n+1).padStart(2,'0')+' · '+ix[n].t:(sec.querySelector('h2')||{}).textContent||''};
+ const name=sec=>{if(sec.classList.contains('wall'))return sec.querySelector('.wl .pno').textContent+' · prints';const n=ix.findIndex(r=>r.id===sec.id);return n>=0?String(n+1).padStart(2,'0')+' · '+ix[n].t:(sec.querySelector('h2,h3')||{}).textContent||''};
  const run=()=>{q=0;const y=innerHeight*.45;let cur=null;for(const s of secs){const r=s.getBoundingClientRect();if(r.top<=y&&r.bottom>y){cur=s;break}}
   const t=cur?name(cur):'';if(rh.textContent!==t){rh.classList.remove('on');rh.textContent=t;if(t){rh.offsetWidth;rh.classList.add('on')}}};
  addEventListener('scroll',()=>{if(!q)q=requestAnimationFrame(run)},{passive:true});run()}
